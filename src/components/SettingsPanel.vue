@@ -28,7 +28,7 @@
           </div>
           <div v-if="local.showEnglish" class="preview-english">
             <span :style="{ fontSize: `${Math.min(local.englishFontSize, local.fontSize)}px` }">
-              Hello, this is a preview of your reading view.
+              {{ previewEnglish }}
             </span>
           </div>
         </div>
@@ -262,6 +262,36 @@
       <section class="panel-card">
         <div class="card-head">
           <div>
+            <h3>English articles</h3>
+            <p>Remove “the”, “a”, and “an” from the English translation.</p>
+          </div>
+        </div>
+        <label class="switch-row">
+          <span class="switch-copy">
+            <strong>{{ local.removeEnglishArticles ? 'Removed' : 'Shown' }}</strong>
+            <span>
+              {{
+                local.removeEnglishArticles
+                  ? 'The English text is shown without articles while you read. The saved article keeps the original wording.'
+                  : 'The English text keeps its articles.'
+              }}
+            </span>
+          </span>
+          <input
+            v-model="local.removeEnglishArticles"
+            type="checkbox"
+            class="switch-input"
+            @change="emitSave"
+          />
+          <span class="switch-track" :class="{ on: local.removeEnglishArticles }">
+            <span class="switch-thumb"></span>
+          </span>
+        </label>
+      </section>
+
+      <section class="panel-card">
+        <div class="card-head">
+          <div>
             <h3>Reset</h3>
             <p>Return fonts and layout to their defaults.</p>
           </div>
@@ -275,6 +305,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Minus, Plus, ChevronDown } from 'lucide-vue-next'
+import { stripEnglishArticles } from '../utils/textProcessing'
 
 const props = defineProps({
   settings: {
@@ -326,6 +357,13 @@ const selectedFont = computed(
 )
 const selectedFontLabel = computed(() => selectedFont.value.label)
 const selectedFontFamily = computed(() => selectedFont.value.fontFamily)
+
+const previewEnglish = computed(() => {
+  const preview = 'Hello, this is a preview of your reading view.'
+  return local.value.removeEnglishArticles
+    ? stripEnglishArticles(preview)
+    : preview
+})
 
 const clampLocal = () => {
   if (local.value.pinyinFontSize > local.value.fontSize) {

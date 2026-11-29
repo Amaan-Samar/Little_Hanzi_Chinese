@@ -23,6 +23,8 @@ Everything is stored locally in your browser. There are no accounts, no servers,
 - **Interleaved mode** — alternate Chinese and English line by line inside a paragraph, or keep the languages in separate blocks.
 - **Flexible display order** — English → Chinese or Chinese → English.
 - **Independent visibility toggles** — show or hide pinyin, Chinese, and English separately.
+- **Article-free English mode** — remove “the”, “a”, and “an” from the English translation while reading (on by default, with a Settings toggle). The saved article and shared file keep the original wording.
+- **Word counts** — every paragraph shows its Chinese character count and English word count, the top bar totals the whole article, and History cards show each article's counts.
 - **Separate text sizes** — adjust Chinese, pinyin, and English sizes independently, with a live preview in Settings.
 - **Seven Chinese fonts** — Noto Sans SC, Noto Serif SC, Inter, Roboto, Poppins, ZCOOL KuaiLe, and Ma Shan Zheng.
 - **Responsive layout** — designed for phones, tablets, and desktop, with a bottom navigation bar on every screen.

@@ -41,6 +41,9 @@ export function useSettings() {
             typeof parsed.interleaveLines === 'boolean'
               ? parsed.interleaveLines
               : true,
+          // The reader removes English articles unless it was explicitly
+          // turned off. Older saved settings do not have this key yet.
+          removeEnglishArticles: parsed.removeEnglishArticles !== false,
           pinyinFontSize: Math.min(
             Number(parsed.pinyinFontSize ?? parsed.romanizationFontSize) ||
               fallbackSubSize,
@@ -79,6 +82,7 @@ export function useSettings() {
     showChinese: true,
     displayOrder: 'en-cn',
     interleaveLines: true,
+    removeEnglishArticles: true,
     pinyinFontSize: 12,
     englishFontSize: 14,
     displayName: '',
@@ -106,6 +110,10 @@ export function useSettings() {
   const interleaveLines = ref(
     savedSettings?.interleaveLines ?? defaultSettings.interleaveLines,
   )
+  const removeEnglishArticles = ref(
+    savedSettings?.removeEnglishArticles ??
+      defaultSettings.removeEnglishArticles,
+  )
   const pinyinFontSize = ref(
     savedSettings?.pinyinFontSize ?? defaultSettings.pinyinFontSize,
   )
@@ -126,6 +134,7 @@ export function useSettings() {
       showChinese: showChinese.value,
       displayOrder: displayOrder.value,
       interleaveLines: interleaveLines.value,
+      removeEnglishArticles: removeEnglishArticles.value,
       pinyinFontSize: pinyinFontSize.value,
       englishFontSize: englishFontSize.value,
       displayName: displayName.value,
@@ -152,6 +161,7 @@ export function useSettings() {
       showChinese,
       displayOrder,
       interleaveLines,
+      removeEnglishArticles,
       pinyinFontSize,
       englishFontSize,
       displayName,
@@ -173,6 +183,7 @@ export function useSettings() {
     showChinese.value = defaultSettings.showChinese
     displayOrder.value = defaultSettings.displayOrder
     interleaveLines.value = defaultSettings.interleaveLines
+    removeEnglishArticles.value = defaultSettings.removeEnglishArticles
     pinyinFontSize.value = defaultSettings.pinyinFontSize
     englishFontSize.value = defaultSettings.englishFontSize
   }
@@ -185,6 +196,7 @@ export function useSettings() {
     showChinese,
     displayOrder,
     interleaveLines,
+    removeEnglishArticles,
     pinyinFontSize,
     englishFontSize,
     displayName,

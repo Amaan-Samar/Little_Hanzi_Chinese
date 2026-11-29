@@ -33,6 +33,23 @@
       </button>
     </div>
 
+    <!-- Whole-article reading stats -->
+    <div
+      v-if="activeView === 'home' && (inputText.trim() || englishText.trim())"
+      class="article-stats-bar"
+    >
+      <span class="article-stat">
+        <strong>{{ articleStats.paragraphs }}</strong>
+        {{ articleStats.paragraphs === 1 ? 'paragraph' : 'paragraphs' }}
+      </span>
+      <span v-if="articleStats.chineseCharacters" class="article-stat">
+        <strong>{{ articleStats.chineseCharacters }}</strong> 字
+      </span>
+      <span v-if="articleStats.englishWords" class="article-stat">
+        <strong>{{ articleStats.englishWords }}</strong> words
+      </span>
+    </div>
+
     <!-- Open articles: switch contexts without losing the editor state. -->
     <div
       v-if="activeView === 'home' && workspaceTabs.length > 1"
@@ -197,6 +214,12 @@
               <template v-if="displayOrder === 'en-cn'">
                 <!-- English first, then Chinese -->
                 <div v-if="showEnglish && englishSegments[sentenceId]" class="english-translation-box">
+                  <div class="paragraph-topline english-topline">
+                    <span class="lang-badge en">EN</span>
+                    <span v-if="paragraphStats[sentenceId]" class="paragraph-word-count">
+                      {{ paragraphStats[sentenceId].englishWords }} words
+                    </span>
+                  </div>
                   <div class="english-text" :style="{ fontSize: `${englishFontSize}px`, lineHeight: '1.5' }">
                     {{ englishSegments[sentenceId] }}
                   </div>
@@ -210,6 +233,9 @@
                 >
                   <div class="paragraph-topline">
                     <span class="lang-badge">CN</span>
+                    <span v-if="paragraphStats[sentenceId]" class="paragraph-word-count">
+                      {{ paragraphStats[sentenceId].chineseCharacters }} 字
+                    </span>
                   </div>
                   <div class="paragraph-actions">
                     <button
@@ -263,6 +289,9 @@
                 >
                   <div class="paragraph-topline">
                     <span class="lang-badge">CN</span>
+                    <span v-if="paragraphStats[sentenceId]" class="paragraph-word-count">
+                      {{ paragraphStats[sentenceId].chineseCharacters }} 字
+                    </span>
                   </div>
                   <div class="paragraph-actions">
                     <button
@@ -306,6 +335,12 @@
                 </div>
 
                 <div v-if="showEnglish && englishSegments[sentenceId]" class="english-translation-box">
+                  <div class="paragraph-topline english-topline">
+                    <span class="lang-badge en">EN</span>
+                    <span v-if="paragraphStats[sentenceId]" class="paragraph-word-count">
+                      {{ paragraphStats[sentenceId].englishWords }} words
+                    </span>
+                  </div>
                   <div class="english-text" :style="{ fontSize: `${englishFontSize}px`, lineHeight: '1.5' }">
                     {{ englishSegments[sentenceId] }}
                   </div>
@@ -328,6 +363,12 @@
               >
                 <div class="paragraph-topline">
                   <span class="lang-badge">{{ showChinese ? 'CN' : 'EN' }}</span>
+                  <span v-if="showChinese && paragraphStats[blockIndex]" class="paragraph-word-count">
+                    {{ paragraphStats[blockIndex].chineseCharacters }} 字
+                  </span>
+                  <span v-if="showEnglish && paragraphStats[blockIndex]" class="paragraph-word-count">
+                    {{ paragraphStats[blockIndex].englishWords }} words
+                  </span>
                   <span v-if="showChinese" class="paragraph-hint">double-tap to bookmark</span>
                 </div>
                 <div class="paragraph-actions">
@@ -538,7 +579,7 @@ import LoadingSpinner from './LoadingSpinner.vue'; // Import the loading compone
 import { useSettings } from '../composables/useSettings';
 import { useBackup } from '../composables/useBackup';
 import { useProfile } from '../composables/useProfile';
-import { splitParagraphs, normalizeParagraphBreaks, getParagraphRanges } from '../utils/textProcessing';
+import { splitParagraphs, normalizeParagraphBreaks, getParagraphRanges, stripEnglishArticles, countChineseCharacters, countEnglishWords } from '../utils/textProcessing';
 import { copyText, isFirefox } from '../utils/clipboard';
 import {
   makeBackupBundle,
@@ -588,6 +629,7 @@ export default {
       showChinese,
       displayOrder,
       interleaveLines,
+      removeEnglishArticles,
       pinyinFontSize,
       englishFontSize,
       displayName,
@@ -1673,6 +1715,7 @@ export default {
       showChinese: showChinese.value,
       displayOrder: displayOrder.value,
       interleaveLines: interleaveLines.value,
+      removeEnglishArticles: removeEnglishArticles.value,
       pinyinFontSize: Number(pinyinFontSize.value),
       englishFontSize: Number(englishFontSize.value),
       displayName: displayName.value
@@ -1800,7 +1843,7 @@ export default {
       
       for (let i = 0; i < chineseParagraphs.length; i++) {
         const chinesePara = chineseParagraphs[i]
-        const englishPara = englishParagraphs[i] || ''
+        const englishPara = englishForDisplay(englishParagraphs[i] || '')
         
         if (!showChinese.value && !showEnglish.value) continue
         
@@ -1905,6 +1948,7 @@ export default {
       displayOrder.value =
         newSettings.displayOrder === 'cn-en' ? 'cn-en' : 'en-cn'
       interleaveLines.value = Boolean(newSettings.interleaveLines)
+      removeEnglishArticles.value = Boolean(newSettings.removeEnglishArticles)
       pinyinFontSize.value = Math.min(
         nextSize,
         Math.max(4, Number(newSettings.pinyinFontSize) || pinyinFontSize.value)
@@ -1956,6 +2000,29 @@ export default {
 
     const getFontFamily = computed(() => fonts[selectedFont.value]);
 
+    // Article text is stored untouched. This helper only changes what the
+    // reader sees when the "remove English articles" setting is on.
+    const englishForDisplay = (text) =>
+      removeEnglishArticles.value ? stripEnglishArticles(text) : text
+
+    const articleStats = computed(() => ({
+      paragraphs: Math.max(
+        splitParagraphs(inputText.value).length,
+        splitParagraphs(englishText.value).length,
+      ),
+      chineseCharacters: countChineseCharacters(inputText.value),
+      englishWords: countEnglishWords(englishText.value),
+    }))
+
+    const paragraphStats = computed(() => {
+      const chineseParagraphs = splitParagraphs(inputText.value)
+      const englishParagraphs = splitParagraphs(englishText.value)
+      return chineseParagraphs.map((paragraph, index) => ({
+        chineseCharacters: countChineseCharacters(paragraph),
+        englishWords: countEnglishWords(englishParagraphs[index] || ''),
+      }))
+    })
+
     const breakEnglishText = (englishText, chineseSegments) => {
       if (!englishText.trim()) return {};
       
@@ -1981,7 +2048,14 @@ export default {
     };
 
     const englishSegments = computed(() => {
-      return breakEnglishText(englishText.value, comparisonData.value);
+      const segments = breakEnglishText(englishText.value, comparisonData.value)
+      if (!removeEnglishArticles.value) return segments
+
+      const filtered = {}
+      Object.keys(segments).forEach((key) => {
+        filtered[key] = stripEnglishArticles(segments[key])
+      })
+      return filtered
     });
 
     // Firefox always asks for confirmation before a page can read the clipboard.
@@ -2377,6 +2451,7 @@ export default {
       showChinese,
       displayOrder,
       interleaveLines,
+      removeEnglishArticles,
       pinyinFontSize,
       englishFontSize,
 
@@ -2424,6 +2499,8 @@ export default {
       englishSegments,
       settings,
       interleavedDisplayData,
+      articleStats,
+      paragraphStats,
       
       // Methods
       clearOrPasteText,
@@ -2887,6 +2964,25 @@ export default {
   transform: translateY(0);
 }
 
+/* Whole-article reading stats */
+.article-stats-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 7px 16px;
+  border-bottom: 1px solid #eef1f5;
+  background: rgba(255, 255, 255, 0.82);
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.article-stat strong {
+  color: #475569;
+  font-weight: 700;
+}
+
 /* Open article tabs */
 .workspace-tabs {
   background: rgba(255, 255, 255, 0.92);
@@ -3165,8 +3261,9 @@ export default {
 
 .paragraph-topline {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 2px 8px;
   min-height: 16px;
   margin-bottom: 6px;
 }
@@ -3183,6 +3280,23 @@ export default {
   color: #4a6cf7;
   background: #eef1ff;
   border: 1px solid #d8defb;
+}
+
+.lang-badge.en {
+  color: #0f766e;
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.paragraph-word-count {
+  font-size: 10px;
+  font-weight: 600;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+.english-topline {
+  margin-bottom: 4px;
 }
 
 .paragraph-hint {

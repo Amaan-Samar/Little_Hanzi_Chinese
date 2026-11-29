@@ -101,6 +101,9 @@
                       <Archive :size="10" />
                       Archived
                     </span>
+                    <span v-if="articleWordCountLabel(article)" class="badge badge-words">
+                      {{ articleWordCountLabel(article) }}
+                    </span>
                     <span v-if="hasBookmark(article)" class="badge badge-bookmark">
                       <Bookmark :size="10" fill="currentColor" />
                       Continue at paragraph {{ article.bookmark + 1 }}
@@ -192,6 +195,10 @@ import {
   FileUp
 } from 'lucide-vue-next'
 import ConfirmModal from './ConfirmModal.vue'
+import {
+  countChineseCharacters,
+  countEnglishWords,
+} from '../utils/textProcessing'
 
 const props = defineProps({
   isOpen: {
@@ -408,6 +415,17 @@ const handleOverlayClick = () => {
 
 const close = () => {
   emit('close')
+}
+
+const articleWordCountLabel = (article) => {
+  const chinese = countChineseCharacters(article?.chineseContent)
+  const english = countEnglishWords(article?.englishContent)
+  return [
+    chinese ? `${chinese} 字` : '',
+    english ? `${english} words` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
 }
 
 const truncateText = (text, maxLength) => {
@@ -869,6 +887,12 @@ onBeforeUnmount(() => {
   color: #7c3aed;
   background: #f5f3ff;
   border-color: #ddd6fe;
+}
+
+.badge-words {
+  color: #475569;
+  background: #f8fafc;
+  border-color: #e2e8f0;
 }
 
 .read-more {

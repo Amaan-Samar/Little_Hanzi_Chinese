@@ -21,6 +21,8 @@ Everything is stored locally in your browser. There are no accounts, no servers,
 - **Paragraph-by-paragraph comparison** — Chinese and English are aligned block by block, so you always see the translation for the paragraph you're reading.
 - **Pinyin for every character** — powered by `pinyin-pro`, shown beside each Chinese character.
 - **Interleaved mode** — alternate Chinese and English line by line inside a paragraph, or keep the languages in separate blocks.
+- **Vertical reading** — optional traditional columns read top-to-bottom and right-to-left. Paragraphs become outlined boxes in one horizontal strip, English words stack upright, and every Hanzi keeps its pinyin on the right.
+- **Bullet-aware paragraphs** — bullet and numbered list items are split into their own containers instead of being merged into one paragraph.
 - **Flexible display order** — English → Chinese or Chinese → English.
 - **Independent visibility toggles** — show or hide pinyin, Chinese, and English separately.
 - **Article-free English mode** — remove “the”, “a”, and “an” from the English translation while reading (on by default, with a Settings toggle). The saved article and shared file keep the original wording.

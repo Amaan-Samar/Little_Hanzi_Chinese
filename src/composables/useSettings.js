@@ -44,6 +44,7 @@ export function useSettings() {
           // The reader removes English articles unless it was explicitly
           // turned off. Older saved settings do not have this key yet.
           removeEnglishArticles: parsed.removeEnglishArticles !== false,
+          verticalReading: parsed.verticalReading === true,
           pinyinFontSize: Math.min(
             Number(parsed.pinyinFontSize ?? parsed.romanizationFontSize) ||
               fallbackSubSize,
@@ -83,6 +84,7 @@ export function useSettings() {
     displayOrder: 'en-cn',
     interleaveLines: true,
     removeEnglishArticles: true,
+    verticalReading: false,
     pinyinFontSize: 12,
     englishFontSize: 14,
     displayName: '',
@@ -114,6 +116,9 @@ export function useSettings() {
     savedSettings?.removeEnglishArticles ??
       defaultSettings.removeEnglishArticles,
   )
+  const verticalReading = ref(
+    savedSettings?.verticalReading ?? defaultSettings.verticalReading,
+  )
   const pinyinFontSize = ref(
     savedSettings?.pinyinFontSize ?? defaultSettings.pinyinFontSize,
   )
@@ -135,6 +140,7 @@ export function useSettings() {
       displayOrder: displayOrder.value,
       interleaveLines: interleaveLines.value,
       removeEnglishArticles: removeEnglishArticles.value,
+      verticalReading: verticalReading.value,
       pinyinFontSize: pinyinFontSize.value,
       englishFontSize: englishFontSize.value,
       displayName: displayName.value,
@@ -162,6 +168,7 @@ export function useSettings() {
       displayOrder,
       interleaveLines,
       removeEnglishArticles,
+      verticalReading,
       pinyinFontSize,
       englishFontSize,
       displayName,
@@ -184,6 +191,7 @@ export function useSettings() {
     displayOrder.value = defaultSettings.displayOrder
     interleaveLines.value = defaultSettings.interleaveLines
     removeEnglishArticles.value = defaultSettings.removeEnglishArticles
+    verticalReading.value = defaultSettings.verticalReading
     pinyinFontSize.value = defaultSettings.pinyinFontSize
     englishFontSize.value = defaultSettings.englishFontSize
   }
@@ -197,6 +205,7 @@ export function useSettings() {
     displayOrder,
     interleaveLines,
     removeEnglishArticles,
+    verticalReading,
     pinyinFontSize,
     englishFontSize,
     displayName,

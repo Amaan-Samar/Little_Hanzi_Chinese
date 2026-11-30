@@ -232,8 +232,38 @@
       <section class="panel-card">
         <div class="card-head">
           <div>
+            <h3>Vertical reading</h3>
+            <p>Read in traditional columns: top to bottom, right to left.</p>
+          </div>
+        </div>
+        <label class="switch-row">
+          <span class="switch-copy">
+            <strong>{{ local.verticalReading ? 'On' : 'Off' }}</strong>
+            <span>
+              {{
+                local.verticalReading
+                  ? 'Each paragraph becomes an outlined column box. Scroll sideways to move through the article.'
+                  : 'The reader uses the normal horizontal layout.'
+              }}
+            </span>
+          </span>
+          <input
+            v-model="local.verticalReading"
+            type="checkbox"
+            class="switch-input"
+            @change="emitSave"
+          />
+          <span class="switch-track" :class="{ on: local.verticalReading }">
+            <span class="switch-thumb"></span>
+          </span>
+        </label>
+      </section>
+
+      <section class="panel-card">
+        <div class="card-head">
+          <div>
             <h3>Interleave lines</h3>
-            <p>Alternate Chinese and English line by line inside each paragraph.</p>
+            <p>Alternate Chinese and English line by line in horizontal mode.</p>
           </div>
         </div>
         <label class="switch-row">

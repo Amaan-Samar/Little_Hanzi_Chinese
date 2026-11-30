@@ -200,7 +200,138 @@
       />
 
       <div v-if="inputText.trim() && (showEnglish || showChinese)" class="comparison-section">
-        <div class="comparison-display relative">
+        <!-- Vertical reading: right-to-left columns in one horizontal strip. -->
+        <div v-if="verticalReading" class="vertical-reader-shell">
+          <div class="vertical-reader-hint">
+            <span>Scroll sideways to read</span>
+            <span>Double-tap a paragraph to bookmark</span>
+          </div>
+          <div
+            ref="verticalReaderRef"
+            class="vertical-reader"
+            :style="{
+              '--vertical-column-height': `${verticalMetrics.columnHeight}px`,
+              '--vertical-chinese-row': `${verticalMetrics.chineseRow}px`,
+              '--vertical-english-row': `${verticalMetrics.englishRow}px`
+            }"
+          >
+            <div class="vertical-track">
+              <div
+                v-for="(paragraph, blockIndex) in verticalDisplayData"
+                :key="blockIndex"
+                class="vertical-paragraph"
+                :class="{
+                  'is-focused': focusedParagraph === blockIndex,
+                  'is-list-item': isListMarkerLine(paragraph.chineseText)
+                }"
+                :data-paragraph-index="blockIndex"
+                @click="handleParagraphClick(blockIndex)"
+              >
+                <div class="paragraph-topline">
+                  <span class="lang-badge">{{ showChinese ? 'CN' : 'EN' }}</span>
+                  <span v-if="showChinese && paragraphStats[blockIndex]" class="paragraph-word-count">
+                    {{ paragraphStats[blockIndex].chineseCharacters }} 字
+                  </span>
+                  <span v-if="showEnglish && paragraphStats[blockIndex]" class="paragraph-word-count">
+                    {{ paragraphStats[blockIndex].englishWords }} words
+                  </span>
+                </div>
+
+                <div class="paragraph-actions">
+                  <button
+                    v-if="focusedParagraph === blockIndex"
+                    class="paragraph-like-btn"
+                    :class="{ 'is-liked': isLikedParagraph(blockIndex) }"
+                    @click.stop="toggleLike(blockIndex)"
+                    :title="isLikedParagraph(blockIndex) ? 'Remove like from this paragraph' : 'Like this paragraph'"
+                  >
+                    <Heart :size="14" :fill="isLikedParagraph(blockIndex) ? 'currentColor' : 'none'" />
+                  </button>
+                  <button
+                    v-if="currentBookmark === blockIndex"
+                    class="bookmark-btn is-active"
+                    @click.stop="toggleBookmark(blockIndex)"
+                    title="Remove bookmark"
+                  >
+                    <Bookmark :size="14" fill="currentColor" />
+                  </button>
+                  <button
+                    v-if="focusedParagraph === blockIndex && currentBookmark !== blockIndex"
+                    class="paragraph-menu-btn"
+                    @click.stop="toggleParagraphMenu(blockIndex, $event)"
+                    title="More actions"
+                  >
+                    <MoreVertical :size="14" />
+                  </button>
+                </div>
+
+                <div class="vertical-pairs">
+                  <div
+                    v-for="(pair, pairIndex) in paragraph.pairs"
+                    :key="pairIndex"
+                    class="vertical-pair"
+                  >
+                    <template v-if="displayOrder === 'en-cn'">
+                      <div v-if="pair.english" class="vertical-column english" :style="{ fontSize: `${englishFontSize}px` }">
+                        <span
+                          v-for="(word, wordIndex) in pair.english"
+                          :key="wordIndex"
+                          class="vertical-word"
+                        >{{ word }}</span>
+                      </div>
+                      <div v-if="pair.chinese" class="vertical-column chinese" :style="{ fontFamily: getFontFamily, fontSize: `${fontSize}px` }">
+                        <span
+                          v-for="(pinyinPair, charIndex) in pair.chinese"
+                          :key="charIndex"
+                          class="vertical-pair-row"
+                        >
+                          <span class="vertical-char">{{ pinyinPair[0] }}</span>
+                          <span
+                            v-if="showPinyin && pinyinPair[1]"
+                            class="vertical-pinyin"
+                            :style="{ fontSize: `${pinyinFontSize}px` }"
+                          >{{ pinyinPair[1] }}</span>
+                        </span>
+                      </div>
+                    </template>
+                    <template v-else>
+                      <div v-if="pair.chinese" class="vertical-column chinese" :style="{ fontFamily: getFontFamily, fontSize: `${fontSize}px` }">
+                        <span
+                          v-for="(pinyinPair, charIndex) in pair.chinese"
+                          :key="charIndex"
+                          class="vertical-pair-row"
+                        >
+                          <span class="vertical-char">{{ pinyinPair[0] }}</span>
+                          <span
+                            v-if="showPinyin && pinyinPair[1]"
+                            class="vertical-pinyin"
+                            :style="{ fontSize: `${pinyinFontSize}px` }"
+                          >{{ pinyinPair[1] }}</span>
+                        </span>
+                      </div>
+                      <div v-if="pair.english" class="vertical-column english" :style="{ fontSize: `${englishFontSize}px` }">
+                        <span
+                          v-for="(word, wordIndex) in pair.english"
+                          :key="wordIndex"
+                          class="vertical-word"
+                        >{{ word }}</span>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+              </div>
+
+              <div class="vertical-end-actions">
+                <span class="vertical-end-label">End of article</span>
+                <button @click="requestClearAll" class="clear-all-btn">
+                  Clear All Text
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div v-else class="comparison-display relative">
           <!-- Old rendering method (paragraph by paragraph) -->
           <template v-if="!interleaveLines">
             <div
@@ -579,7 +710,7 @@ import LoadingSpinner from './LoadingSpinner.vue'; // Import the loading compone
 import { useSettings } from '../composables/useSettings';
 import { useBackup } from '../composables/useBackup';
 import { useProfile } from '../composables/useProfile';
-import { splitParagraphs, normalizeParagraphBreaks, getParagraphRanges, stripEnglishArticles, countChineseCharacters, countEnglishWords } from '../utils/textProcessing';
+import { splitParagraphs, normalizeParagraphBreaks, getParagraphRanges, stripEnglishArticles, countChineseCharacters, countEnglishWords, isListMarkerLine } from '../utils/textProcessing';
 import { copyText, isFirefox } from '../utils/clipboard';
 import {
   makeBackupBundle,
@@ -630,6 +761,7 @@ export default {
       displayOrder,
       interleaveLines,
       removeEnglishArticles,
+      verticalReading,
       pinyinFontSize,
       englishFontSize,
       displayName,
@@ -705,6 +837,8 @@ export default {
     const showConfirmModal = ref(false);
     const isInfoModalOpen = ref(false);
     const containerWidth = ref(800); // Default container width
+    const verticalReaderRef = ref(null);
+    const verticalHeight = ref(600);
     // The app starts with a clean tab and no loading screen: the last article
     // is only rendered when the reader accepts the resume prompt.
     const isLoading = ref(false); // Add loading state
@@ -1189,7 +1323,11 @@ export default {
       const index = Number(paragraphIndex)
       const el = document.querySelector(`[data-paragraph-index="${index}"]`)
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        el.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+          inline: verticalReading.value ? 'center' : 'nearest',
+        })
       }
     }
 
@@ -1642,7 +1780,7 @@ export default {
 
     const handleDocumentClick = (e) => {
       const inside = e.target.closest(
-        '.line-container, .interleaved-block, .paragraph-menu'
+        '.line-container, .interleaved-block, .vertical-paragraph, .paragraph-menu'
       )
       if (!inside) {
         focusedParagraph.value = null
@@ -1716,6 +1854,7 @@ export default {
       displayOrder: displayOrder.value,
       interleaveLines: interleaveLines.value,
       removeEnglishArticles: removeEnglishArticles.value,
+      verticalReading: verticalReading.value,
       pinyinFontSize: Number(pinyinFontSize.value),
       englishFontSize: Number(englishFontSize.value),
       displayName: displayName.value
@@ -1949,6 +2088,7 @@ export default {
         newSettings.displayOrder === 'cn-en' ? 'cn-en' : 'en-cn'
       interleaveLines.value = Boolean(newSettings.interleaveLines)
       removeEnglishArticles.value = Boolean(newSettings.removeEnglishArticles)
+      verticalReading.value = Boolean(newSettings.verticalReading)
       pinyinFontSize.value = Math.min(
         nextSize,
         Math.max(4, Number(newSettings.pinyinFontSize) || pinyinFontSize.value)
@@ -2023,18 +2163,101 @@ export default {
       }))
     })
 
+    // Vertical mode uses fixed row heights so columns can be split without
+    // measuring every paragraph after render. The reader measures its own
+    // height and passes it back here as a reactive value.
+    const verticalMetrics = computed(() => {
+      const chineseRow = Math.max(
+        18,
+        Math.ceil(
+          Math.max(Number(fontSize.value) * 1.5, Number(pinyinFontSize.value) * 1.4),
+        ),
+      )
+      const englishRow = Math.max(16, Math.ceil(Number(englishFontSize.value) * 1.5))
+      return {
+        chineseRow,
+        englishRow,
+        columnHeight: Math.max(160, verticalHeight.value - 64),
+      }
+    })
+
+    const splitVerticalColumns = (items, rowsPerColumn) => {
+      if (!items?.length) return []
+      const rows = Math.max(1, Math.floor(rowsPerColumn))
+      const columns = []
+      for (let index = 0; index < items.length; index += rows) {
+        columns.push(items.slice(index, index + rows))
+      }
+      return columns
+    }
+
+    const verticalDisplayData = computed(() => {
+      if (!verticalReading.value || !inputText.value.trim()) return []
+
+      const chineseParagraphs = splitParagraphs(inputText.value)
+      const englishParagraphs = splitParagraphs(englishText.value)
+      const metrics = verticalMetrics.value
+      const chineseRows = Math.max(
+        1,
+        Math.floor(metrics.columnHeight / metrics.chineseRow),
+      )
+      const englishRows = Math.max(
+        1,
+        Math.floor(metrics.columnHeight / metrics.englishRow),
+      )
+
+      return chineseParagraphs.map((chinesePara, index) => {
+        const englishPara = englishForDisplay(englishParagraphs[index] || '')
+        const chineseColumns = showChinese.value
+          ? splitVerticalColumns(
+              getPinyinAndChar(chinesePara).filter(
+                ([character]) => String(character || '').trim() !== '',
+              ),
+              chineseRows,
+            )
+          : []
+        const englishColumns = showEnglish.value
+          ? splitVerticalColumns(englishPara.match(/\S+/g) || [], englishRows)
+          : []
+        const pairCount = Math.max(chineseColumns.length, englishColumns.length)
+
+        return {
+          index,
+          chineseText: chinesePara,
+          englishText: englishPara,
+          pairs: Array.from({ length: pairCount }, (_, pairIndex) => ({
+            chinese: chineseColumns[pairIndex] || null,
+            english: englishColumns[pairIndex] || null,
+          })),
+        }
+      })
+    })
+
+    const updateVerticalHeight = () => {
+      const el = verticalReaderRef.value
+      if (!el) return
+      const styles = window.getComputedStyle(el)
+      const padding =
+        (parseFloat(styles.paddingTop) || 0) +
+        (parseFloat(styles.paddingBottom) || 0)
+      verticalHeight.value = Math.max(240, el.clientHeight - padding)
+    }
+
+    const scrollVerticalToStart = () => {
+      const el = verticalReaderRef.value
+      if (!el) return
+      // Jump straight to the rightmost column; the CSS smooth behaviour is for
+      // deliberate navigation, not for opening the article.
+      const previous = el.style.scrollBehavior
+      el.style.scrollBehavior = 'auto'
+      el.scrollLeft = el.scrollWidth
+      el.style.scrollBehavior = previous
+    }
+
     const breakEnglishText = (englishText, chineseSegments) => {
       if (!englishText.trim()) return {};
       
-      const normalizedText = englishText
-        .replace(/\r\n/g, '\n')
-        .replace(/\n\s*\n(\s*\n)*/g, '\n\n');
-      
-      const englishParagraphs = normalizedText
-        .split(/\n\n/)
-        .map(para => para.trim())
-        .filter(para => para);
-      
+      const englishParagraphs = splitParagraphs(englishText);
       const result = {};
       const chineseSegmentKeys = chineseSegments ? Object.keys(chineseSegments) : [];
       
@@ -2328,11 +2551,28 @@ export default {
       }
     })
 
+    // Vertical columns need a fresh height and a rightmost starting position
+    // whenever the reader enters vertical mode or loads a different article.
+    watch(
+      [verticalReading, activeView, inputText, englishText],
+      async () => {
+        if (!verticalReading.value) return
+        await nextTick()
+        updateVerticalHeight()
+        await nextTick()
+        scrollVerticalToStart()
+      },
+      { flush: 'post' },
+    )
+
     // Set up resize observer
     if (typeof window !== 'undefined') {
       window.addEventListener('resize', () => {
         if (interleaveLines.value) {
           updateContainerWidth()
+        }
+        if (verticalReading.value) {
+          nextTick(() => updateVerticalHeight())
         }
       })
     }
@@ -2452,6 +2692,8 @@ export default {
       displayOrder,
       interleaveLines,
       removeEnglishArticles,
+      verticalReading,
+      verticalReaderRef,
       pinyinFontSize,
       englishFontSize,
 
@@ -2501,6 +2743,9 @@ export default {
       interleavedDisplayData,
       articleStats,
       paragraphStats,
+      verticalDisplayData,
+      verticalMetrics,
+      isListMarkerLine,
       
       // Methods
       clearOrPasteText,
@@ -3257,6 +3502,155 @@ export default {
 
 .interleaved-block.is-focused {
   box-shadow: 0 0 0 2px rgba(74, 108, 247, 0.22), 0 6px 18px rgba(74, 108, 247, 0.1);
+}
+
+/* Vertical reading ----------------------------------------------------- */
+.vertical-reader-shell {
+  width: 100%;
+  padding: 0 1rem;
+  margin-bottom: 20px;
+}
+
+.vertical-reader-hint {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 0 4px 8px;
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.vertical-reader {
+  height: clamp(340px, 62vh, 760px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 12px 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.vertical-reader::-webkit-scrollbar {
+  height: 10px;
+}
+
+.vertical-reader::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+.vertical-track {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  gap: 16px;
+  width: max-content;
+  min-width: 100%;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+
+.vertical-paragraph {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px 12px;
+  border: 1px solid #dfe5ee;
+  border-radius: 14px;
+  background: #fbfcfe;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.vertical-paragraph.is-focused {
+  border-color: #4a6cf7;
+  box-shadow: 0 0 0 2px rgba(74, 108, 247, 0.18), 0 8px 20px rgba(74, 108, 247, 0.1);
+}
+
+.vertical-paragraph.is-list-item {
+  border-left: 3px solid #a5b4fc;
+}
+
+.vertical-paragraph .paragraph-topline {
+  padding-right: 84px;
+  margin-bottom: 2px;
+}
+
+.vertical-pairs {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  gap: 10px;
+  max-height: var(--vertical-column-height);
+}
+
+.vertical-pair {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.vertical-column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.vertical-column.english {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.vertical-pair-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--vertical-chinese-row);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.vertical-char {
+  font-weight: 600;
+  line-height: 1;
+}
+
+.vertical-pinyin {
+  color: #4a6cf7;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.vertical-word {
+  display: block;
+  height: var(--vertical-english-row);
+  line-height: var(--vertical-english-row);
+  color: #2c3e50;
+  white-space: nowrap;
+}
+
+.vertical-end-actions {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 8px 0 20px;
+  color: #94a3b8;
+}
+
+.vertical-end-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .paragraph-topline {

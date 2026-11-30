@@ -1,7 +1,23 @@
 // Small text helpers shared by the Chinese reader.
 //
-// Paragraphs are separated by a blank line. Keep this in sync with the
-// paragraph splitting used by FontConverter so bookmark indexes line up.
+// Paragraphs are separated by a blank line or a list marker at the start of a
+// line. Keep this in sync with the paragraph splitting used by FontConverter so
+// bookmark indexes line up.
+
+// Bullets, numbered list markers, and common Chinese list markers. A marker
+// only counts when it is followed by whitespace, so hyphenated words such as
+// "-hello" are left alone.
+const LIST_MARKER_RE =
+  /^\s*(?:(?:[-*+•·▪▫‣◦–—])|(?:\d{1,3}[.)])|(?:[a-zA-Z][.)])|(?:\(\d{1,3}\))|(?:（\d{1,3}）)|(?:[①-⑳]))\s+/
+
+/**
+ * Whether a line begins with a list marker.
+ * @param {string} line
+ * @returns {boolean}
+ */
+export function isListMarkerLine(line) {
+  return LIST_MARKER_RE.test(String(line || ''))
+}
 
 /**
  * Normalize line endings and collapse long runs of blank lines.
@@ -16,16 +32,66 @@ export function normalizeParagraphBreaks(text) {
 }
 
 /**
+ * Split normalized text into paragraph entries with source offsets.
+ * Blank lines end a paragraph, and every list marker starts a new paragraph so
+ * each bullet can be rendered in its own container. Non-marker lines after a
+ * marker stay with that item, which keeps wrapped bullet text together.
+ *
+ * @param {string} text
+ * @returns {{ start: number, end: number, text: string }[]}
+ */
+function splitParagraphEntries(text) {
+  const normalized = normalizeParagraphBreaks(text)
+  if (!normalized.trim()) return []
+
+  const entries = []
+  let current = null
+  let offset = 0
+
+  const flush = () => {
+    if (current && current.end > current.start) {
+      entries.push({
+        ...current,
+        text: normalized.slice(current.start, current.end),
+      })
+    }
+    current = null
+  }
+
+  for (const line of normalized.split('\n')) {
+    const lineStart = offset
+    const lineEnd = lineStart + line.length
+    offset = lineEnd + 1
+
+    if (!line.trim()) {
+      flush()
+      continue
+    }
+
+    const leading = line.length - line.trimStart().length
+    const trailing = line.length - line.trimEnd().length
+    const start = lineStart + leading
+    const end = lineEnd - trailing
+
+    if (!current || isListMarkerLine(line)) {
+      flush()
+      current = { start, end }
+    } else {
+      current.end = end
+    }
+  }
+
+  flush()
+  return entries
+}
+
+/**
  * Split a text into non-empty paragraphs.
  * @param {string} text
  * @returns {string[]}
  */
 export function splitParagraphs(text) {
-  if (!text || !text.trim()) return []
-  return normalizeParagraphBreaks(text)
-    .split(/\n\s*\n/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean)
+  return splitParagraphEntries(text).map((entry) => entry.text)
 }
 
 /**
@@ -112,33 +178,5 @@ export function countEnglishWords(text) {
  * @returns {{ start: number, end: number, text: string }[]}
  */
 export function getParagraphRanges(text) {
-  const normalized = (text || '').replace(/\r\n?/g, '\n')
-  if (!normalized) return []
-
-  const parts = normalized.split(/(\n\s*\n)/)
-  const ranges = []
-  let offset = 0
-
-  for (const part of parts) {
-    if (/^\n\s*\n$/.test(part)) {
-      offset += part.length
-      continue
-    }
-
-    const leading = part.length - part.trimStart().length
-    const trailing = part.length - part.trimEnd().length
-    const content = part.trim()
-
-    if (content) {
-      ranges.push({
-        start: offset + leading,
-        end: offset + part.length - trailing,
-        text: content,
-      })
-    }
-
-    offset += part.length
-  }
-
-  return ranges
+  return splitParagraphEntries(text)
 }

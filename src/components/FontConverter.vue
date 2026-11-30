@@ -398,7 +398,7 @@
                   <div class="text-line relative">
                     <div class="line-characters-and-pinyin" :style="{ fontFamily: getFontFamily, fontSize: `${fontSize}px` }">
                       <span v-for="(pair, pairIndex) in flattenBlockLines(block)" :key="pairIndex">
-                        <span class="character" :style="{fontWeight: '600'}">
+                        <span class="character">
                           {{ showPinyin ? pair[0] : (pair[0] === ' ' && pair[1] === ' ' ? ' ' : pair[0]) }}
                         </span>
                         <span class="pinyin" :style="{fontSize: `${pinyinFontSize}px`, display: showPinyin ? 'inline' : 'none'}">
@@ -454,7 +454,7 @@
                   <div class="text-line relative">
                     <div class="line-characters-and-pinyin" :style="{ fontFamily: getFontFamily, fontSize: `${fontSize}px` }">
                       <span v-for="(pair, pairIndex) in flattenBlockLines(block)" :key="pairIndex">
-                        <span class="character" :style="{fontWeight: '600'}">
+                        <span class="character">
                           {{ showPinyin ? pair[0] : (pair[0] === ' ' && pair[1] === ' ' ? ' ' : pair[0]) }}
                         </span>
                         <span class="pinyin" :style="{fontSize: `${pinyinFontSize}px`, display: showPinyin ? 'inline' : 'none'}">
@@ -2948,6 +2948,7 @@ export default {
   color: #2c3e50;
   line-height: 1.6;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-variant-caps: all-small-caps;
   white-space: pre-wrap;
   word-wrap: break-word;
   word-break: break-word;
@@ -3073,7 +3074,7 @@ export default {
 }
 
 .interleaved-line.chinese {
-  font-weight: 500;
+  font-weight: 400;
   color: #1a1a1a;
 }
 
@@ -3087,6 +3088,7 @@ export default {
 
 .interleaved-line.english {
   color: #4a6cf7;
+  font-variant-caps: all-small-caps;
   /* margin-bottom: 4px; */
   /* border-left: 3px solid #4a6cf7; */
   /* padding-left: 12px; */
@@ -3605,6 +3607,7 @@ export default {
 
 .vertical-column.english {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-variant-caps: all-small-caps;
 }
 
 .vertical-pair-row {
@@ -3617,13 +3620,13 @@ export default {
 }
 
 .vertical-char {
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1;
 }
 
 .vertical-pinyin {
   color: #4a6cf7;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1;
   white-space: nowrap;
 }

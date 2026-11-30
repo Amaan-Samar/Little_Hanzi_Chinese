@@ -117,6 +117,17 @@
             <Plus :size="16" />
           </button>
         </div>
+        <div class="preset-row">
+          <button
+            v-for="size in visibleSubSizePresets"
+            :key="size"
+            class="preset-btn"
+            :class="{ active: local.pinyinFontSize === size }"
+            @click="setSubSize('pinyin', size)"
+          >
+            {{ size }}
+          </button>
+        </div>
         <p class="setting-description">Maximum {{ local.fontSize }}px, the same as the Hanzi.</p>
       </section>
 
@@ -153,6 +164,17 @@
             @click="stepSubSize('english', 1)"
           >
             <Plus :size="16" />
+          </button>
+        </div>
+        <div class="preset-row">
+          <button
+            v-for="size in visibleSubSizePresets"
+            :key="size"
+            class="preset-btn"
+            :class="{ active: local.englishFontSize === size }"
+            @click="setSubSize('english', size)"
+          >
+            {{ size }}
           </button>
         </div>
         <p class="setting-description">Maximum {{ local.fontSize }}px, the same as the Hanzi.</p>
@@ -292,18 +314,18 @@
       <section class="panel-card">
         <div class="card-head">
           <div>
-            <h3>English articles</h3>
-            <p>Remove “the”, “a”, and “an” from the English translation.</p>
+            <h3>Simplify English</h3>
+            <p>Remove “the”, “a”, and “an”, and collapse doubled letters.</p>
           </div>
         </div>
         <label class="switch-row">
           <span class="switch-copy">
-            <strong>{{ local.removeEnglishArticles ? 'Removed' : 'Shown' }}</strong>
+            <strong>{{ local.removeEnglishArticles ? 'Simplified' : 'Original' }}</strong>
             <span>
               {{
                 local.removeEnglishArticles
-                  ? 'The English text is shown without articles while you read. The saved article keeps the original wording.'
-                  : 'The English text keeps its articles.'
+                  ? 'English is shown without articles and with doubled letters collapsed (“letter” → “leter”). The saved article keeps the original wording.'
+                  : 'The English text keeps its articles and spelling.'
               }}
             </span>
           </span>
@@ -358,6 +380,7 @@ const isFontDropdownOpen = ref(false)
 const fontSelectWrapper = ref(null)
 
 const fontSizePresets = [12, 14, 16, 18, 20, 24, 28, 32]
+const subSizePresets = [6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32]
 
 const fontOptions = [
   { value: 'NotoSansSC', label: 'Noto Sans SC', fontFamily: "'Noto Sans SC', 'Inter', sans-serif" },
@@ -394,6 +417,10 @@ const previewEnglish = computed(() => {
     ? stripEnglishArticles(preview)
     : preview
 })
+
+const visibleSubSizePresets = computed(() =>
+  subSizePresets.filter((size) => size <= local.value.fontSize),
+)
 
 const clampLocal = () => {
   if (local.value.pinyinFontSize > local.value.fontSize) {
@@ -432,6 +459,12 @@ const stepSubSize = (key, delta) => {
   const minimum = 4
   const maximum = local.value.fontSize
   local.value[field] = Math.min(maximum, Math.max(minimum, local.value[field] + delta))
+  emitSave()
+}
+
+const setSubSize = (key, size) => {
+  const field = key === 'pinyin' ? 'pinyinFontSize' : 'englishFontSize'
+  local.value[field] = Math.min(local.value.fontSize, size)
   emitSave()
 }
 
@@ -546,7 +579,7 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
 
 .preview-hanzi {
   color: #1f2937;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.25;
 }
 
@@ -562,6 +595,7 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
   border-top: 1px solid #e9ecef;
   color: #4b5563;
   line-height: 1.5;
+  font-variant-caps: all-small-caps;
 }
 
 .size-control-row {

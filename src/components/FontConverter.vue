@@ -710,7 +710,7 @@ import LoadingSpinner from './LoadingSpinner.vue'; // Import the loading compone
 import { useSettings } from '../composables/useSettings';
 import { useBackup } from '../composables/useBackup';
 import { useProfile } from '../composables/useProfile';
-import { splitParagraphs, normalizeParagraphBreaks, getParagraphRanges, stripEnglishArticles, countChineseCharacters, countEnglishWords, isListMarkerLine } from '../utils/textProcessing';
+import { splitParagraphs, normalizeParagraphBreaks, getParagraphRanges, stripEnglishArticles, collapseRepeatedLetters, countChineseCharacters, countEnglishWords, isListMarkerLine } from '../utils/textProcessing';
 import { copyText, isFirefox } from '../utils/clipboard';
 import {
   makeBackupBundle,
@@ -761,6 +761,7 @@ export default {
       displayOrder,
       interleaveLines,
       removeEnglishArticles,
+      collapseDoubledLetters,
       verticalReading,
       pinyinFontSize,
       englishFontSize,
@@ -1854,6 +1855,7 @@ export default {
       displayOrder: displayOrder.value,
       interleaveLines: interleaveLines.value,
       removeEnglishArticles: removeEnglishArticles.value,
+      collapseDoubledLetters: collapseDoubledLetters.value,
       verticalReading: verticalReading.value,
       pinyinFontSize: Number(pinyinFontSize.value),
       englishFontSize: Number(englishFontSize.value),
@@ -2088,6 +2090,7 @@ export default {
         newSettings.displayOrder === 'cn-en' ? 'cn-en' : 'en-cn'
       interleaveLines.value = Boolean(newSettings.interleaveLines)
       removeEnglishArticles.value = Boolean(newSettings.removeEnglishArticles)
+      collapseDoubledLetters.value = newSettings.collapseDoubledLetters !== false
       verticalReading.value = Boolean(newSettings.verticalReading)
       pinyinFontSize.value = Math.min(
         nextSize,
@@ -2141,9 +2144,13 @@ export default {
     const getFontFamily = computed(() => fonts[selectedFont.value]);
 
     // Article text is stored untouched. This helper only changes what the
-    // reader sees when the "remove English articles" setting is on.
-    const englishForDisplay = (text) =>
-      removeEnglishArticles.value ? stripEnglishArticles(text) : text
+    // reader sees. Articles follow their own toggle; doubled letters follow
+    // theirs, so either simplification can be switched off independently.
+    const englishForDisplay = (text) => {
+      let value = removeEnglishArticles.value ? stripEnglishArticles(text) : text
+      if (collapseDoubledLetters.value) value = collapseRepeatedLetters(value)
+      return value
+    }
 
     const articleStats = computed(() => ({
       paragraphs: Math.max(
@@ -2272,11 +2279,9 @@ export default {
 
     const englishSegments = computed(() => {
       const segments = breakEnglishText(englishText.value, comparisonData.value)
-      if (!removeEnglishArticles.value) return segments
-
       const filtered = {}
       Object.keys(segments).forEach((key) => {
-        filtered[key] = stripEnglishArticles(segments[key])
+        filtered[key] = englishForDisplay(segments[key])
       })
       return filtered
     });
@@ -2692,6 +2697,7 @@ export default {
       displayOrder,
       interleaveLines,
       removeEnglishArticles,
+      collapseDoubledLetters,
       verticalReading,
       verticalReaderRef,
       pinyinFontSize,
@@ -2948,7 +2954,6 @@ export default {
   color: #2c3e50;
   line-height: 1.6;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  font-variant-caps: all-small-caps;
   white-space: pre-wrap;
   word-wrap: break-word;
   word-break: break-word;
@@ -3088,7 +3093,6 @@ export default {
 
 .interleaved-line.english {
   color: #4a6cf7;
-  font-variant-caps: all-small-caps;
   /* margin-bottom: 4px; */
   /* border-left: 3px solid #4a6cf7; */
   /* padding-left: 12px; */
@@ -3607,7 +3611,6 @@ export default {
 
 .vertical-column.english {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  font-variant-caps: all-small-caps;
 }
 
 .vertical-pair-row {

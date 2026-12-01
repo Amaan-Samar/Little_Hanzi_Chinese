@@ -44,6 +44,7 @@ export function useSettings() {
           // The reader removes English articles unless it was explicitly
           // turned off. Older saved settings do not have this key yet.
           removeEnglishArticles: parsed.removeEnglishArticles !== false,
+          collapseDoubledLetters: parsed.collapseDoubledLetters !== false,
           verticalReading: parsed.verticalReading === true,
           pinyinFontSize: Math.min(
             Number(parsed.pinyinFontSize ?? parsed.romanizationFontSize) ||
@@ -84,6 +85,7 @@ export function useSettings() {
     displayOrder: 'en-cn',
     interleaveLines: true,
     removeEnglishArticles: true,
+    collapseDoubledLetters: true,
     verticalReading: false,
     pinyinFontSize: 12,
     englishFontSize: 14,
@@ -116,6 +118,10 @@ export function useSettings() {
     savedSettings?.removeEnglishArticles ??
       defaultSettings.removeEnglishArticles,
   )
+  const collapseDoubledLetters = ref(
+    savedSettings?.collapseDoubledLetters ??
+      defaultSettings.collapseDoubledLetters,
+  )
   const verticalReading = ref(
     savedSettings?.verticalReading ?? defaultSettings.verticalReading,
   )
@@ -140,6 +146,7 @@ export function useSettings() {
       displayOrder: displayOrder.value,
       interleaveLines: interleaveLines.value,
       removeEnglishArticles: removeEnglishArticles.value,
+      collapseDoubledLetters: collapseDoubledLetters.value,
       verticalReading: verticalReading.value,
       pinyinFontSize: pinyinFontSize.value,
       englishFontSize: englishFontSize.value,
@@ -168,6 +175,7 @@ export function useSettings() {
       displayOrder,
       interleaveLines,
       removeEnglishArticles,
+      collapseDoubledLetters,
       verticalReading,
       pinyinFontSize,
       englishFontSize,
@@ -191,6 +199,7 @@ export function useSettings() {
     displayOrder.value = defaultSettings.displayOrder
     interleaveLines.value = defaultSettings.interleaveLines
     removeEnglishArticles.value = defaultSettings.removeEnglishArticles
+    collapseDoubledLetters.value = defaultSettings.collapseDoubledLetters
     verticalReading.value = defaultSettings.verticalReading
     pinyinFontSize.value = defaultSettings.pinyinFontSize
     englishFontSize.value = defaultSettings.englishFontSize
@@ -205,6 +214,7 @@ export function useSettings() {
     displayOrder,
     interleaveLines,
     removeEnglishArticles,
+    collapseDoubledLetters,
     verticalReading,
     pinyinFontSize,
     englishFontSize,

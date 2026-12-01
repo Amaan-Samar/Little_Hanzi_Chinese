@@ -25,7 +25,7 @@ Everything is stored locally in your browser. There are no accounts, no servers,
 - **Bullet-aware paragraphs** — bullet and numbered list items are split into their own containers instead of being merged into one paragraph.
 - **Flexible display order** — English → Chinese or Chinese → English.
 - **Independent visibility toggles** — show or hide pinyin, Chinese, and English separately.
-- **Simplified English mode** — remove “the”, “a”, and “an” and collapse doubled letters (“letter” → “leter”) in the English translation while reading (on by default, with a Settings toggle). English is rendered in small caps, and the saved article and shared file keep the original wording.
+- **Simplified English mode** — remove “the”, “a”, and “an” and collapse doubled letters (“letter” → “leter”, “successful” → “sucesful”) in the English translation while reading. Both simplifications are on by default with independent Settings toggles, and the saved article and shared file keep the original wording.
 - **Word counts** — every paragraph shows its Chinese character count and English word count, the top bar totals the whole article, and History cards show each article's counts.
 - **Separate text sizes** — adjust Chinese, pinyin, and English sizes independently, with a live preview in Settings.
 - **Seven Chinese fonts** — Noto Sans SC, Noto Serif SC, Inter, Roboto, Poppins, ZCOOL KuaiLe, and Ma Shan Zheng.

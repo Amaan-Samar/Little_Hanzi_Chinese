@@ -104,13 +104,11 @@ export function countParagraphs(text) {
 }
 
 /**
- * Simplify an English display string for learners.
+ * Remove the English articles "the", "a", and "an" from a display string.
  *
- * Articles ("the", "a", "an") are removed and any letter repeated back to back
- * is collapsed to one, so "letter" becomes "leter". The stored article is never
- * modified: this only runs on text that is about to be rendered, so sharing,
- * backups, and editing keep the original wording. Sentence starts are
- * re-capitalised after the article disappears.
+ * The stored article is never modified: this only runs on text that is about
+ * to be rendered, so sharing, backups, and editing keep the original wording.
+ * Sentence starts are re-capitalised after the article disappears.
  *
  * @param {string} text
  * @returns {string}
@@ -138,15 +136,25 @@ export function stripEnglishArticles(text) {
     .replace(/[ \t]+$/gm, '')
     .replace(/^[ \t]+/gm, '')
     .replace(/\n{3,}/g, '\n\n')
-    // Collapse doubled letters inside words ("letter" → "leter", "book" →
-    // "bok"). The first letter keeps its case.
-    .replace(/([A-Za-z])\1+/gi, '$1')
     .replace(
       new RegExp(`${articleMark}[ \\t]*([a-z])`, 'g'),
       (match, letter) => letter.toUpperCase(),
     )
     .replace(new RegExp(articleMark, 'g'), '')
     .trim()
+}
+
+/**
+ * Collapse runs of the same letter to a single letter, so "letter" becomes
+ * "leter", "Smegglutide" becomes "Smeglutide", and "successful" becomes
+ * "sucesful". The first letter keeps its case.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+export function collapseRepeatedLetters(text) {
+  if (!text) return ''
+  return String(text).replace(/([A-Za-z])\1+/gi, '$1')
 }
 
 /**

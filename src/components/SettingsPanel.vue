@@ -314,18 +314,18 @@
       <section class="panel-card">
         <div class="card-head">
           <div>
-            <h3>Simplify English</h3>
-            <p>Remove “the”, “a”, and “an”, and collapse doubled letters.</p>
+            <h3>English articles</h3>
+            <p>Remove “the”, “a”, and “an” while reading.</p>
           </div>
         </div>
         <label class="switch-row">
           <span class="switch-copy">
-            <strong>{{ local.removeEnglishArticles ? 'Simplified' : 'Original' }}</strong>
+            <strong>{{ local.removeEnglishArticles ? 'Removed' : 'Shown' }}</strong>
             <span>
               {{
                 local.removeEnglishArticles
-                  ? 'English is shown without articles and with doubled letters collapsed (“letter” → “leter”). The saved article keeps the original wording.'
-                  : 'The English text keeps its articles and spelling.'
+                  ? 'The English text is shown without articles while you read. The saved article keeps the original wording.'
+                  : 'The English text keeps its articles.'
               }}
             </span>
           </span>
@@ -336,6 +336,36 @@
             @change="emitSave"
           />
           <span class="switch-track" :class="{ on: local.removeEnglishArticles }">
+            <span class="switch-thumb"></span>
+          </span>
+        </label>
+      </section>
+
+      <section class="panel-card">
+        <div class="card-head">
+          <div>
+            <h3>Doubled letters</h3>
+            <p>Show “letter” as “leter” while reading.</p>
+          </div>
+        </div>
+        <label class="switch-row">
+          <span class="switch-copy">
+            <strong>{{ local.collapseDoubledLetters ? 'Collapsed' : 'Original' }}</strong>
+            <span>
+              {{
+                local.collapseDoubledLetters
+                  ? 'Repeated letters are shown once, so “Smegglutide” becomes “Smeglutide”. The saved article keeps the original spelling.'
+                  : 'The English text keeps its original spelling.'
+              }}
+            </span>
+          </span>
+          <input
+            v-model="local.collapseDoubledLetters"
+            type="checkbox"
+            class="switch-input"
+            @change="emitSave"
+          />
+          <span class="switch-track" :class="{ on: local.collapseDoubledLetters }">
             <span class="switch-thumb"></span>
           </span>
         </label>
@@ -357,7 +387,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Minus, Plus, ChevronDown } from 'lucide-vue-next'
-import { stripEnglishArticles } from '../utils/textProcessing'
+import { stripEnglishArticles, collapseRepeatedLetters } from '../utils/textProcessing'
 
 const props = defineProps({
   settings: {
@@ -412,10 +442,10 @@ const selectedFontLabel = computed(() => selectedFont.value.label)
 const selectedFontFamily = computed(() => selectedFont.value.fontFamily)
 
 const previewEnglish = computed(() => {
-  const preview = 'Hello, this is a preview of your reading view.'
-  return local.value.removeEnglishArticles
-    ? stripEnglishArticles(preview)
-    : preview
+  let preview = 'Hello, this is a preview of your reading view.'
+  if (local.value.removeEnglishArticles) preview = stripEnglishArticles(preview)
+  if (local.value.collapseDoubledLetters) preview = collapseRepeatedLetters(preview)
+  return preview
 })
 
 const visibleSubSizePresets = computed(() =>
@@ -595,7 +625,6 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
   border-top: 1px solid #e9ecef;
   color: #4b5563;
   line-height: 1.5;
-  font-variant-caps: all-small-caps;
 }
 
 .size-control-row {

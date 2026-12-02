@@ -828,6 +828,7 @@ onBeforeUnmount(() => {
 
 .en-preview {
   color: #868e96;
+  text-transform: lowercase;
 }
 
 .preview-label {
@@ -841,6 +842,7 @@ onBeforeUnmount(() => {
 
 .en-preview .preview-label {
   color: #adb5bd;
+  text-transform: none;
 }
 
 /* Badges */

@@ -25,16 +25,16 @@ Everything is stored locally in your browser. There are no accounts, no servers,
 - **Bullet-aware paragraphs** — bullet and numbered list items are split into their own containers instead of being merged into one paragraph.
 - **Flexible display order** — English → Chinese or Chinese → English.
 - **Independent visibility toggles** — show or hide pinyin, Chinese, and English separately.
-- **Simplified English mode** — remove “the”, “a”, and “an” and collapse doubled letters (“letter” → “leter”, “successful” → “sucesful”) in the English translation while reading. Both simplifications are on by default with independent Settings toggles, and the saved article and shared file keep the original wording.
+- **Simplified English mode** — remove “the”, “a”, and “an” and collapse doubled letters (“letter” → “leter”, “successful” → “sucesful”) in the English translation while reading. English is displayed in lowercase, both simplifications are on by default with independent Settings toggles, and the saved article and shared file keep the original wording.
 - **Word counts** — every paragraph shows its Chinese character count and English word count, the top bar totals the whole article, and History cards show each article's counts.
 - **Separate text sizes** — adjust Chinese, pinyin, and English sizes independently, with a live preview in Settings.
 - **Seven Chinese fonts** — Noto Sans SC, Noto Serif SC, Inter, Roboto, Poppins, ZCOOL KuaiLe, and Ma Shan Zheng.
-- **Responsive layout** — designed for phones, tablets, and desktop, with a bottom navigation bar on every screen.
+- **Responsive layout** — designed for phones, tablets, and desktop, with a bottom navigation bar on every screen. On phones the editor tucks away while reading so the article stays centred, and a small “Edit text” button brings it back.
 
 ### Reading tools
 
 - **Multi-article workspace tabs** — open several articles side by side and switch between them without losing your place.
-- **Bookmarks** — double-click (or double-tap) a paragraph, or use its menu, to mark where you stopped.
+- **Bookmarks** — double-click (or double-tap) a paragraph, or use its menu, to mark where you stopped. Opening that article from History, or accepting the resume prompt, jumps straight back to the bookmarked paragraph.
 - **Resume banner** — on launch, the app offers to continue the article you left mid-read at your bookmarked paragraph.
 - **Likes** — heart a paragraph you enjoyed; Liked articles are ranked by how many paragraphs you liked.
 - **Paragraph actions** — bookmark, like, edit the paragraph in the source editor, or copy it from the `⋮` menu.

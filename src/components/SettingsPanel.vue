@@ -625,6 +625,7 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
   border-top: 1px solid #e9ecef;
   color: #4b5563;
   line-height: 1.5;
+  text-transform: lowercase;
 }
 
 .size-control-row {

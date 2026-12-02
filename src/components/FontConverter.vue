@@ -139,7 +139,10 @@
         </div>
       </Transition>
 
-      <div class="input-display-row">
+      <div
+        class="input-display-row"
+        :class="{ 'is-reading-collapsed': mobileEditorCollapsed }"
+      >
         <!-- Chinese Text Input -->
         <div class="text-section" :style="{fontFamily: getFontFamily, fontSize: `${fontSize}px` }">
           <div class="input-wrapper">
@@ -200,11 +203,20 @@
       />
 
       <div v-if="inputText.trim() && (showEnglish || showChinese)" class="comparison-section">
+        <button
+          type="button"
+          class="mobile-editor-toggle"
+          :aria-expanded="!mobileEditorCollapsed"
+          @click="mobileEditorCollapsed = !mobileEditorCollapsed"
+        >
+          <PencilLine :size="14" />
+          {{ mobileEditorCollapsed ? 'Edit text' : 'Hide editor' }}
+        </button>
+
         <!-- Vertical reading: right-to-left columns in one horizontal strip. -->
         <div v-if="verticalReading" class="vertical-reader-shell">
           <div class="vertical-reader-hint">
             <span>Scroll sideways to read</span>
-            <span>Double-tap a paragraph to bookmark</span>
           </div>
           <div
             ref="verticalReaderRef"
@@ -500,7 +512,6 @@
                   <span v-if="showEnglish && paragraphStats[blockIndex]" class="paragraph-word-count">
                     {{ paragraphStats[blockIndex].englishWords }} words
                   </span>
-                  <span v-if="showChinese" class="paragraph-hint">double-tap to bookmark</span>
                 </div>
                 <div class="paragraph-actions">
                   <button
@@ -909,6 +920,10 @@ export default {
     const isScannerModalOpen = ref(false)
     const shareTarget = ref(null)
     const resumeArticle = ref(null)
+    // On phones the editor row is hidden while reading so the article itself
+    // can sit in the centre of the screen. The reader can bring it back with
+    // the floating edit button.
+    const mobileEditorCollapsed = ref(false)
 
     // ---------- Open article tabs ----------
     // Each tab carries its own editor content. Article-backed tabs restore
@@ -1320,15 +1335,78 @@ export default {
       )
     }
 
+    const isMobileLayout = () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia('(max-width: 768px)').matches
+
+    const nextFrame = () =>
+      new Promise((resolve) => {
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => requestAnimationFrame(resolve))
+        } else {
+          setTimeout(resolve, 0)
+        }
+      })
+
+    let bookmarkRestorePending = false
+    let bookmarkRestoreToken = 0
+
     const scrollToBookmark = (paragraphIndex) => {
       const index = Number(paragraphIndex)
+      if (!Number.isFinite(index)) return
       const el = document.querySelector(`[data-paragraph-index="${index}"]`)
-      if (el) {
-        el.scrollIntoView({
-          behavior: 'smooth',
-          block: 'center',
-          inline: verticalReading.value ? 'center' : 'nearest',
-        })
+      if (!el) return
+
+      // Vertical reading scrolls inside its own strip, so centre the saved
+      // paragraph there before bringing the strip itself into view.
+      if (verticalReading.value && verticalReaderRef.value) {
+        const reader = verticalReaderRef.value
+        const readerRect = reader.getBoundingClientRect()
+        const elRect = el.getBoundingClientRect()
+        const previous = reader.style.scrollBehavior
+        reader.style.scrollBehavior = 'auto'
+        const target =
+          reader.scrollLeft +
+          (elRect.left - readerRect.left) -
+          (reader.clientWidth - elRect.width) / 2
+        reader.scrollLeft = Math.max(0, target)
+        reader.style.scrollBehavior = previous
+      }
+
+      el.scrollIntoView({
+        // Instant, so a later layout pass cannot interrupt the jump.
+        behavior: 'auto',
+        block: 'center',
+        inline: 'nearest',
+      })
+    }
+
+    // Line wrapping depends on the measured container width, which updates a
+    // tick after the article text lands. Wait for that layout to settle before
+    // scrolling, otherwise the bookmark can end up off-screen once the blocks
+    // shrink.
+    const restoreBookmarkScroll = async (paragraphIndex) => {
+      const index = Number(paragraphIndex)
+      const token = ++bookmarkRestoreToken
+      if (!Number.isFinite(index)) {
+        bookmarkRestorePending = false
+        return
+      }
+
+      bookmarkRestorePending = true
+      try {
+        await nextTick()
+        if (verticalReading.value) {
+          updateVerticalHeight()
+        } else if (interleaveLines.value) {
+          updateContainerWidth()
+        }
+        await nextTick()
+        await nextFrame()
+        if (token !== bookmarkRestoreToken) return
+        scrollToBookmark(index)
+      } finally {
+        if (token === bookmarkRestoreToken) bookmarkRestorePending = false
       }
     }
 
@@ -1468,12 +1546,20 @@ export default {
       if (tab.articleId) markArticleRead(tab.articleId)
       activeView.value = 'home'
 
+      // Opening a saved article on a phone is a reading action, so tuck the
+      // editor away and let the article use the whole screen.
+      if (
+        scroll &&
+        isMobileLayout() &&
+        (String(tab.chinese || '').trim() || String(tab.english || '').trim())
+      ) {
+        mobileEditorCollapsed.value = true
+      }
+
       if (scroll && currentBookmark.value !== null) {
-        if (comparisonData.value[currentBookmark.value]) {
-          nextTick(() => scrollToBookmark(currentBookmark.value))
-        } else {
-          pendingBookmark.value = currentBookmark.value
-        }
+        const target = currentBookmark.value
+        bookmarkRestorePending = true
+        nextTick(() => restoreBookmarkScroll(target))
       }
     }
 
@@ -1531,6 +1617,9 @@ export default {
       tab.english = englishText.value
       tab.detached = false
       resumeArticle.value = null
+      if (!inputText.value.trim() && !englishText.value.trim()) {
+        mobileEditorCollapsed.value = false
+      }
       scheduleArticleSave()
       scheduleWorkspaceSave()
     })
@@ -2400,6 +2489,7 @@ export default {
         pendingBookmark.value = null
         focusedParagraph.value = null
         closeParagraphMenu()
+        mobileEditorCollapsed.value = false
       }
     }
 
@@ -2565,6 +2655,8 @@ export default {
         await nextTick()
         updateVerticalHeight()
         await nextTick()
+        // A bookmark restore owns the horizontal position in this pass.
+        if (bookmarkRestorePending) return
         scrollVerticalToStart()
       },
       { flush: 'post' },
@@ -2581,16 +2673,6 @@ export default {
         }
       })
     }
-
-    // When comparisonData recomputes (fresh parse), satisfy pending bookmark scroll
-    watch(comparisonData, async () => {
-      if (pendingBookmark.value !== null) {
-        const target = pendingBookmark.value
-        pendingBookmark.value = null
-        await nextTick()
-        scrollToBookmark(target)
-      }
-    })
 
     // ---------- Lifecycle ----------
     const handleVisibilityChange = () => {
@@ -2725,6 +2807,7 @@ export default {
       resumeReading,
       dismissResume,
       handleChineseInput,
+      mobileEditorCollapsed,
 
       // Paragraph interactions
       currentBookmark,
@@ -2904,6 +2987,21 @@ export default {
   text-align: center;
 }
 
+/* Phone-only control that hides the editor so the article can be centred. */
+.mobile-editor-toggle {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid #dbe3f0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #4a6cf7;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .clear-all-btn {
   padding: 8px 20px;
   font-size: 13px;
@@ -2958,6 +3056,7 @@ export default {
   word-wrap: break-word;
   word-break: break-word;
   overflow-wrap: break-word;
+  text-transform: lowercase;
 }
 
 .english-input {
@@ -3093,6 +3192,7 @@ export default {
 
 .interleaved-line.english {
   color: #4a6cf7;
+  text-transform: lowercase;
   /* margin-bottom: 4px; */
   /* border-left: 3px solid #4a6cf7; */
   /* padding-left: 12px; */
@@ -3115,6 +3215,16 @@ export default {
 @media (max-width: 768px) {
   .app-header {
     padding: 8px 16px;
+  }
+
+  .input-display-row.is-reading-collapsed {
+    display: none;
+  }
+
+  .mobile-editor-toggle {
+    display: flex;
+    width: fit-content;
+    margin: 0 0 10px auto;
   }
   
   .logo {
@@ -3611,6 +3721,7 @@ export default {
 
 .vertical-column.english {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  text-transform: lowercase;
 }
 
 .vertical-pair-row {
@@ -3697,11 +3808,6 @@ export default {
 
 .english-topline {
   margin-bottom: 4px;
-}
-
-.paragraph-hint {
-  font-size: 10px;
-  color: #b0b7c3;
 }
 
 .paragraph-actions {

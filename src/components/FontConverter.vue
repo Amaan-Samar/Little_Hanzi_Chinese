@@ -207,10 +207,12 @@
           type="button"
           class="mobile-editor-toggle"
           :aria-expanded="!mobileEditorCollapsed"
+          :aria-label="mobileEditorCollapsed ? 'Show editor' : 'Hide editor'"
+          :title="mobileEditorCollapsed ? 'Show editor' : 'Hide editor'"
           @click="mobileEditorCollapsed = !mobileEditorCollapsed"
         >
-          <PencilLine :size="14" />
-          {{ mobileEditorCollapsed ? 'Edit text' : 'Hide editor' }}
+          <PanelTopOpen v-if="mobileEditorCollapsed" :size="18" />
+          <PanelTopClose v-else :size="18" />
         </button>
 
         <!-- Vertical reading: right-to-left columns in one horizontal strip. -->
@@ -704,6 +706,8 @@ import {
   MoreVertical,
   Heart,
   PencilLine,
+  PanelTopOpen,
+  PanelTopClose,
   Copy,
   Share2,
   ScanLine,
@@ -757,6 +761,8 @@ export default {
     MoreVertical,
     Heart,
     PencilLine,
+    PanelTopOpen,
+    PanelTopClose,
     Copy,
     Share2,
     ScanLine,
@@ -2858,6 +2864,8 @@ export default {
       MoreVertical,
       Heart,
       PencilLine,
+      PanelTopOpen,
+      PanelTopClose,
       Copy,
       isEditModalOpen,
       editModalTitle,
@@ -2998,15 +3006,30 @@ export default {
 .mobile-editor-toggle {
   display: none;
   align-items: center;
-  gap: 6px;
-  padding: 8px 12px;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
   border: 1px solid #dbe3f0;
   border-radius: 999px;
   background: #ffffff;
   color: #4a6cf7;
-  font-size: 12px;
-  font-weight: 600;
   cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.mobile-editor-toggle:hover {
+  background: #f5f8ff;
+  border-color: #c7d4f5;
+}
+
+.mobile-editor-toggle:active {
+  transform: scale(0.94);
+}
+
+.mobile-editor-toggle:focus-visible {
+  outline: 2px solid #4a6cf7;
+  outline-offset: 2px;
 }
 
 .clear-all-btn {
@@ -3230,7 +3253,6 @@ export default {
 
   .mobile-editor-toggle {
     display: flex;
-    width: fit-content;
     margin: 0 0 10px auto;
   }
   

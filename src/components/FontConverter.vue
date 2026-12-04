@@ -1556,11 +1556,13 @@ export default {
         mobileEditorCollapsed.value = true
       }
 
+      let restorePromise = Promise.resolve()
       if (scroll && currentBookmark.value !== null) {
         const target = currentBookmark.value
         bookmarkRestorePending = true
-        nextTick(() => restoreBookmarkScroll(target))
+        restorePromise = nextTick().then(() => restoreBookmarkScroll(target))
       }
+      return restorePromise
     }
 
     const activateTab = (tab) => {
@@ -1684,7 +1686,12 @@ export default {
       }
 
       activeTabKey.value = tab.key
-      applyTabToEditor(tab)
+      await applyTabToEditor(tab)
+      // Keep the loading screen up until the new blocks and bookmark position
+      // have actually been painted, so the reader never sees a half-rendered
+      // article appear before the loader.
+      await nextTick()
+      await nextFrame()
       persistWorkspaceNow()
     }
 
@@ -3049,7 +3056,7 @@ export default {
 }
 
 .english-text {
-  color: #2c3e50;
+  color: #4b5563;
   line-height: 1.6;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   white-space: pre-wrap;
@@ -3134,7 +3141,7 @@ export default {
   display: inline;
   margin-right: 2px;
   font-weight: normal;
-  color: #1a1a1a;
+  color: #1f2937;
   white-space: normal;
   word-break: keep-all;
   line-height: 1.5;
@@ -3179,7 +3186,7 @@ export default {
 
 .interleaved-line.chinese {
   font-weight: 400;
-  color: #1a1a1a;
+  color: #1f2937;
 }
 
 .interleaved-chinese {
@@ -3191,7 +3198,7 @@ export default {
 }
 
 .interleaved-line.english {
-  color: #4a6cf7;
+  color: #4b5563;
   text-transform: lowercase;
   /* margin-bottom: 4px; */
   /* border-left: 3px solid #4a6cf7; */
@@ -3734,12 +3741,13 @@ export default {
 }
 
 .vertical-char {
+  color: #1f2937;
   font-weight: 400;
   line-height: 1;
 }
 
 .vertical-pinyin {
-  color: #4a6cf7;
+  color: #9ca3af;
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
@@ -3749,7 +3757,7 @@ export default {
   display: block;
   height: var(--vertical-english-row);
   line-height: var(--vertical-english-row);
-  color: #2c3e50;
+  color: #4b5563;
   white-space: nowrap;
 }
 

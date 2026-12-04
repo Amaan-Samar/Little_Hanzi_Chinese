@@ -614,7 +614,7 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
 }
 
 .preview-pinyin {
-  color: #94a3b8;
+  color: #9ca3af;
   line-height: 1.25;
   margin-bottom: 2px;
 }

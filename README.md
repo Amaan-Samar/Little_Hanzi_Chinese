@@ -21,15 +21,15 @@ Everything is stored locally in your browser. There are no accounts, no servers,
 - **Paragraph-by-paragraph comparison** — Chinese and English are aligned block by block, so you always see the translation for the paragraph you're reading.
 - **Pinyin for every character** — powered by `pinyin-pro`, shown beside each Chinese character.
 - **Interleaved mode** — alternate Chinese and English line by line inside a paragraph, or keep the languages in separate blocks.
-- **Vertical reading** — optional traditional columns read top-to-bottom and right-to-left. Paragraphs become outlined boxes in one horizontal strip, English words stack upright, and every Hanzi keeps its pinyin on the right.
+- **Vertical reading** — optional traditional columns read top-to-bottom and right-to-left. Paragraphs become outlined boxes in one horizontal strip, English words and pinyin are written right-to-left to match the columns, Chinese characters stay upright, and every Hanzi keeps its pinyin on the right.
 - **Bullet-aware paragraphs** — bullet and numbered list items are split into their own containers instead of being merged into one paragraph.
 - **Flexible display order** — English → Chinese or Chinese → English.
 - **Independent visibility toggles** — show or hide pinyin, Chinese, and English separately.
-- **Simplified English mode** — remove “the”, “a”, and “an” and collapse doubled letters (“letter” → “leter”, “successful” → “sucesful”) in the English translation while reading. English is displayed in lowercase, both simplifications are on by default with independent Settings toggles, and the saved article and shared file keep the original wording.
+- **Simplified English mode** — optionally remove “the”, “a”, and “an” and collapse doubled letters (“letter” → “leter”, “successful” → “sucesful”) in the English translation while reading. English is displayed in lowercase, article removal is off by default, doubled-letter collapsing is on by default, both have independent Settings toggles, and the saved article and shared file keep the original wording.
 - **Word counts** — every paragraph shows its Chinese character count and English word count, the top bar totals the whole article, and History cards show each article's counts.
 - **Separate text sizes** — adjust Chinese, pinyin, and English sizes independently, with a live preview in Settings.
 - **Seven Chinese fonts** — Noto Sans SC, Noto Serif SC, Inter, Roboto, Poppins, ZCOOL KuaiLe, and Ma Shan Zheng.
-- **Responsive layout** — designed for phones, tablets, and desktop, with a bottom navigation bar on every screen. On phones the editor tucks away while reading so the article stays centred, and a small “Edit text” button brings it back.
+- **Responsive layout** — designed for phones, tablets, and desktop, with a bottom navigation bar on every screen. On phones the editor tucks away while reading so the article stays centred, and a tray icon brings it back.
 
 ### Reading tools
 

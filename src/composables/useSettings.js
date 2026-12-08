@@ -41,9 +41,10 @@ export function useSettings() {
             typeof parsed.interleaveLines === 'boolean'
               ? parsed.interleaveLines
               : true,
-          // The reader removes English articles unless it was explicitly
-          // turned off. Older saved settings do not have this key yet.
-          removeEnglishArticles: parsed.removeEnglishArticles !== false,
+          // English articles are shown by default; the reader can opt in to
+          // hiding "the", "a", and "an" from Settings. Older saved settings
+          // without this key keep the original wording too.
+          removeEnglishArticles: parsed.removeEnglishArticles === true,
           collapseDoubledLetters: parsed.collapseDoubledLetters !== false,
           verticalReading: parsed.verticalReading === true,
           pinyinFontSize: Math.min(
@@ -84,7 +85,7 @@ export function useSettings() {
     showChinese: true,
     displayOrder: 'en-cn',
     interleaveLines: true,
-    removeEnglishArticles: true,
+    removeEnglishArticles: false,
     collapseDoubledLetters: true,
     verticalReading: false,
     pinyinFontSize: 12,

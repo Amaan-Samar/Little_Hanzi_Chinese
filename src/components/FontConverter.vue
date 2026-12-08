@@ -291,7 +291,8 @@
                           v-for="(word, wordIndex) in pair.english"
                           :key="wordIndex"
                           class="vertical-word"
-                        >{{ word }}</span>
+                          :aria-label="word"
+                        >{{ reverseTextForVertical(word) }}</span>
                       </div>
                       <div v-if="pair.chinese" class="vertical-column chinese" :style="{ fontFamily: getFontFamily, fontSize: `${fontSize}px` }">
                         <span
@@ -304,7 +305,8 @@
                             v-if="showPinyin && pinyinPair[1]"
                             class="vertical-pinyin"
                             :style="{ fontSize: `${pinyinFontSize}px` }"
-                          >{{ pinyinPair[1] }}</span>
+                            :aria-label="pinyinPair[1]"
+                          >{{ reverseTextForVertical(pinyinPair[1]) }}</span>
                         </span>
                       </div>
                     </template>
@@ -320,7 +322,8 @@
                             v-if="showPinyin && pinyinPair[1]"
                             class="vertical-pinyin"
                             :style="{ fontSize: `${pinyinFontSize}px` }"
-                          >{{ pinyinPair[1] }}</span>
+                            :aria-label="pinyinPair[1]"
+                          >{{ reverseTextForVertical(pinyinPair[1]) }}</span>
                         </span>
                       </div>
                       <div v-if="pair.english" class="vertical-column english" :style="{ fontSize: `${englishFontSize}px` }">
@@ -328,7 +331,8 @@
                           v-for="(word, wordIndex) in pair.english"
                           :key="wordIndex"
                           class="vertical-word"
-                        >{{ word }}</span>
+                          :aria-label="word"
+                        >{{ reverseTextForVertical(word) }}</span>
                       </div>
                     </template>
                   </div>
@@ -2300,6 +2304,12 @@ export default {
       return columns
     }
 
+    // Latin words and pinyin start at the right edge in vertical mode so they
+    // read in the same right-to-left direction as the columns. Chinese
+    // characters are left untouched.
+    const reverseTextForVertical = (text) =>
+      Array.from(String(text || '')).reverse().join('')
+
     const verticalDisplayData = computed(() => {
       if (!verticalReading.value || !inputText.value.trim()) return []
 
@@ -2795,6 +2805,7 @@ export default {
       collapseDoubledLetters,
       verticalReading,
       verticalReaderRef,
+      reverseTextForVertical,
       pinyinFontSize,
       englishFontSize,
 
@@ -3749,7 +3760,9 @@ export default {
 }
 
 .vertical-column.english {
+  align-items: flex-end;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  text-align: right;
   text-transform: lowercase;
 }
 

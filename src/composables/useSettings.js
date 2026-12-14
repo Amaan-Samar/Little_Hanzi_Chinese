@@ -47,6 +47,7 @@ export function useSettings() {
           removeEnglishArticles: parsed.removeEnglishArticles === true,
           collapseDoubledLetters: parsed.collapseDoubledLetters !== false,
           verticalReading: parsed.verticalReading === true,
+          reverseSpelling: parsed.reverseSpelling === true,
           pinyinFontSize: Math.min(
             Number(parsed.pinyinFontSize ?? parsed.romanizationFontSize) ||
               fallbackSubSize,
@@ -88,6 +89,7 @@ export function useSettings() {
     removeEnglishArticles: false,
     collapseDoubledLetters: true,
     verticalReading: false,
+    reverseSpelling: false,
     pinyinFontSize: 12,
     englishFontSize: 14,
     displayName: '',
@@ -126,6 +128,9 @@ export function useSettings() {
   const verticalReading = ref(
     savedSettings?.verticalReading ?? defaultSettings.verticalReading,
   )
+  const reverseSpelling = ref(
+    savedSettings?.reverseSpelling ?? defaultSettings.reverseSpelling,
+  )
   const pinyinFontSize = ref(
     savedSettings?.pinyinFontSize ?? defaultSettings.pinyinFontSize,
   )
@@ -149,6 +154,7 @@ export function useSettings() {
       removeEnglishArticles: removeEnglishArticles.value,
       collapseDoubledLetters: collapseDoubledLetters.value,
       verticalReading: verticalReading.value,
+      reverseSpelling: reverseSpelling.value,
       pinyinFontSize: pinyinFontSize.value,
       englishFontSize: englishFontSize.value,
       displayName: displayName.value,
@@ -178,6 +184,7 @@ export function useSettings() {
       removeEnglishArticles,
       collapseDoubledLetters,
       verticalReading,
+      reverseSpelling,
       pinyinFontSize,
       englishFontSize,
       displayName,
@@ -202,6 +209,7 @@ export function useSettings() {
     removeEnglishArticles.value = defaultSettings.removeEnglishArticles
     collapseDoubledLetters.value = defaultSettings.collapseDoubledLetters
     verticalReading.value = defaultSettings.verticalReading
+    reverseSpelling.value = defaultSettings.reverseSpelling
     pinyinFontSize.value = defaultSettings.pinyinFontSize
     englishFontSize.value = defaultSettings.englishFontSize
   }
@@ -217,6 +225,7 @@ export function useSettings() {
     removeEnglishArticles,
     collapseDoubledLetters,
     verticalReading,
+    reverseSpelling,
     pinyinFontSize,
     englishFontSize,
     displayName,

@@ -22,7 +22,7 @@
                 class="preview-pinyin"
                 :style="{ fontSize: `${Math.min(local.pinyinFontSize, local.fontSize)}px` }"
               >
-                {{ pair.pinyin }}
+                {{ formatPreviewLatin(pair.pinyin) }}
               </span>
             </span>
           </div>
@@ -285,7 +285,7 @@
         <div class="card-head">
           <div>
             <h3>Interleave lines</h3>
-            <p>Alternate Chinese and English line by line in horizontal mode.</p>
+            <p>Alternate Chinese and English lines in horizontal mode and columns in vertical mode.</p>
           </div>
         </div>
         <label class="switch-row">
@@ -294,8 +294,8 @@
             <span>
               {{
                 local.interleaveLines
-                  ? 'Each translation line sits directly under its Chinese line.'
-                  : 'Whole paragraphs are shown one after another.'
+                  ? 'Each translation line sits directly under its Chinese line, and vertical columns are paired.'
+                  : 'Whole paragraphs are shown one after another, and vertical languages stay grouped.'
               }}
             </span>
           </span>
@@ -306,6 +306,36 @@
             @change="emitSave"
           />
           <span class="switch-track" :class="{ on: local.interleaveLines }">
+            <span class="switch-thumb"></span>
+          </span>
+        </label>
+      </section>
+
+      <section class="panel-card">
+        <div class="card-head">
+          <div>
+            <h3>Reverse spelling</h3>
+            <p>Write English words and pinyin from right to left.</p>
+          </div>
+        </div>
+        <label class="switch-row">
+          <span class="switch-copy">
+            <strong>{{ local.reverseSpelling ? 'Reversed' : 'Normal' }}</strong>
+            <span>
+              {{
+                local.reverseSpelling
+                  ? 'English words and pinyin are written from right to left in both reading modes. Chinese characters stay unchanged.'
+                  : 'English words and pinyin keep their normal left-to-right spelling.'
+              }}
+            </span>
+          </span>
+          <input
+            v-model="local.reverseSpelling"
+            type="checkbox"
+            class="switch-input"
+            @change="emitSave"
+          />
+          <span class="switch-track" :class="{ on: local.reverseSpelling }">
             <span class="switch-thumb"></span>
           </span>
         </label>
@@ -441,10 +471,19 @@ const selectedFont = computed(
 const selectedFontLabel = computed(() => selectedFont.value.label)
 const selectedFontFamily = computed(() => selectedFont.value.fontFamily)
 
+const reverseSpellingText = (text) =>
+  String(text || '').replace(/\S+/g, (token) =>
+    Array.from(token).reverse().join(''),
+  )
+
+const formatPreviewLatin = (text) =>
+  local.value.reverseSpelling ? reverseSpellingText(text) : text
+
 const previewEnglish = computed(() => {
   let preview = 'Hello, this is a preview of your reading view.'
   if (local.value.removeEnglishArticles) preview = stripEnglishArticles(preview)
   if (local.value.collapseDoubledLetters) preview = collapseRepeatedLetters(preview)
+  if (local.value.reverseSpelling) preview = reverseSpellingText(preview)
   return preview
 })
 

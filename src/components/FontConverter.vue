@@ -286,13 +286,13 @@
                     class="vertical-pair"
                   >
                     <template v-if="displayOrder === 'en-cn'">
-                      <div v-if="pair.english" class="vertical-column english" :style="{ fontSize: `${englishFontSize}px` }">
+                      <div v-if="pair.english" class="vertical-column english" :class="{ 'is-reversed': reverseSpelling }" :style="{ fontSize: `${englishFontSize}px` }">
                         <span
                           v-for="(word, wordIndex) in pair.english"
                           :key="wordIndex"
                           class="vertical-word"
-                          :aria-label="word"
-                        >{{ reverseTextForVertical(word) }}</span>
+                          :aria-label="reverseSpelling ? reverseSpellingText(word) : word"
+                        >{{ word }}</span>
                       </div>
                       <div v-if="pair.chinese" class="vertical-column chinese" :style="{ fontFamily: getFontFamily, fontSize: `${fontSize}px` }">
                         <span
@@ -305,8 +305,8 @@
                             v-if="showPinyin && pinyinPair[1]"
                             class="vertical-pinyin"
                             :style="{ fontSize: `${pinyinFontSize}px` }"
-                            :aria-label="pinyinPair[1]"
-                          >{{ reverseTextForVertical(pinyinPair[1]) }}</span>
+                            :aria-label="reverseSpelling ? reverseSpellingText(pinyinPair[1]) : pinyinPair[1]"
+                          >{{ pinyinPair[1] }}</span>
                         </span>
                       </div>
                     </template>
@@ -322,17 +322,17 @@
                             v-if="showPinyin && pinyinPair[1]"
                             class="vertical-pinyin"
                             :style="{ fontSize: `${pinyinFontSize}px` }"
-                            :aria-label="pinyinPair[1]"
-                          >{{ reverseTextForVertical(pinyinPair[1]) }}</span>
+                            :aria-label="reverseSpelling ? reverseSpellingText(pinyinPair[1]) : pinyinPair[1]"
+                          >{{ pinyinPair[1] }}</span>
                         </span>
                       </div>
-                      <div v-if="pair.english" class="vertical-column english" :style="{ fontSize: `${englishFontSize}px` }">
+                      <div v-if="pair.english" class="vertical-column english" :class="{ 'is-reversed': reverseSpelling }" :style="{ fontSize: `${englishFontSize}px` }">
                         <span
                           v-for="(word, wordIndex) in pair.english"
                           :key="wordIndex"
                           class="vertical-word"
-                          :aria-label="word"
-                        >{{ reverseTextForVertical(word) }}</span>
+                          :aria-label="reverseSpelling ? reverseSpellingText(word) : word"
+                        >{{ word }}</span>
                       </div>
                     </template>
                   </div>
@@ -784,6 +784,7 @@ export default {
       removeEnglishArticles,
       collapseDoubledLetters,
       verticalReading,
+      reverseSpelling,
       pinyinFontSize,
       englishFontSize,
       displayName,
@@ -1963,6 +1964,7 @@ export default {
       removeEnglishArticles: removeEnglishArticles.value,
       collapseDoubledLetters: collapseDoubledLetters.value,
       verticalReading: verticalReading.value,
+      reverseSpelling: reverseSpelling.value,
       pinyinFontSize: Number(pinyinFontSize.value),
       englishFontSize: Number(englishFontSize.value),
       displayName: displayName.value
@@ -1971,9 +1973,11 @@ export default {
     // Update container width on resize
     const updateContainerWidth = () => {
       const container = document.querySelector('.comparison-display')
-      if (container) {
-        containerWidth.value = container.clientWidth - 32 // Subtract padding
-      }
+      if (!container) return
+      // Hidden views report a zero width. Keep the last good measurement
+      // until the reader is visible again.
+      const width = container.clientWidth - 32 // Subtract padding
+      if (width > 0) containerWidth.value = width
     }
 
     // Create the hidden element used to measure wrapped line widths.
@@ -2082,9 +2086,6 @@ export default {
       
       const chineseParagraphs = splitParagraphs(inputText.value)
       const englishParagraphs = splitParagraphs(englishText.value)
-      
-      // Update container width
-      nextTick(() => updateContainerWidth())
       
       const interleavedBlocks = []
       
@@ -2198,6 +2199,7 @@ export default {
       removeEnglishArticles.value = Boolean(newSettings.removeEnglishArticles)
       collapseDoubledLetters.value = newSettings.collapseDoubledLetters !== false
       verticalReading.value = Boolean(newSettings.verticalReading)
+      reverseSpelling.value = Boolean(newSettings.reverseSpelling)
       pinyinFontSize.value = Math.min(
         nextSize,
         Math.max(4, Number(newSettings.pinyinFontSize) || pinyinFontSize.value)
@@ -2250,11 +2252,18 @@ export default {
     const getFontFamily = computed(() => fonts[selectedFont.value]);
 
     // Article text is stored untouched. This helper only changes what the
-    // reader sees. Articles follow their own toggle; doubled letters follow
-    // theirs, so either simplification can be switched off independently.
+    // reader sees. Articles follow their own toggle; doubled letters and
+    // right-to-left spelling follow theirs, so each simplification can be
+    // switched off independently.
+    const reverseSpellingText = (text) =>
+      String(text || '').replace(/\S+/g, (token) =>
+        Array.from(token).reverse().join(''),
+      )
+
     const englishForDisplay = (text) => {
       let value = removeEnglishArticles.value ? stripEnglishArticles(text) : text
       if (collapseDoubledLetters.value) value = collapseRepeatedLetters(value)
+      if (reverseSpelling.value) value = reverseSpellingText(value)
       return value
     }
 
@@ -2304,11 +2313,9 @@ export default {
       return columns
     }
 
-    // Latin words and pinyin start at the right edge in vertical mode so they
-    // read in the same right-to-left direction as the columns. Chinese
-    // characters are left untouched.
-    const reverseTextForVertical = (text) =>
-      Array.from(String(text || '')).reverse().join('')
+    // Vertical columns pair Chinese and English chunks. Reversed English words
+    // are right-aligned in the template so they start at the column's right
+    // edge, matching the right-to-left reading direction.
 
     const verticalDisplayData = computed(() => {
       if (!verticalReading.value || !inputText.value.trim()) return []
@@ -2338,16 +2345,38 @@ export default {
         const englishColumns = showEnglish.value
           ? splitVerticalColumns(englishPara.match(/\S+/g) || [], englishRows)
           : []
-        const pairCount = Math.max(chineseColumns.length, englishColumns.length)
+        let pairs
+        if (interleaveLines.value) {
+          const pairCount = Math.max(
+            chineseColumns.length,
+            englishColumns.length,
+          )
+          pairs = Array.from({ length: pairCount }, (_, pairIndex) => ({
+            chinese: chineseColumns[pairIndex] || null,
+            english: englishColumns[pairIndex] || null,
+          }))
+        } else {
+          // Off: keep each language together instead of alternating columns,
+          // mirroring the whole-paragraph order used in horizontal mode.
+          const chinesePairs = chineseColumns.map((chinese) => ({
+            chinese,
+            english: null,
+          }))
+          const englishPairs = englishColumns.map((english) => ({
+            chinese: null,
+            english,
+          }))
+          pairs =
+            displayOrder.value === 'en-cn'
+              ? [...englishPairs, ...chinesePairs]
+              : [...chinesePairs, ...englishPairs]
+        }
 
         return {
           index,
           chineseText: chinesePara,
           englishText: englishPara,
-          pairs: Array.from({ length: pairCount }, (_, pairIndex) => ({
-            chinese: chineseColumns[pairIndex] || null,
-            english: englishColumns[pairIndex] || null,
-          })),
+          pairs,
         }
       })
     })
@@ -2652,22 +2681,54 @@ export default {
       if (!sentence) return [];
       
       const chars = preprocessing(sentence);
-      if (!showPinyin.value) return chars.map(char => [char[0], '']);
-
-      try {
-        return getPinyin(sentence);
-      } catch (error) {
-        console.error('Error processing pinyin:', error);
-        return chars.map(char => [char, '']);
+      let pairs = [];
+      if (!showPinyin.value) {
+        pairs = chars.map(char => [char[0], '']);
+      } else {
+        try {
+          pairs = getPinyin(sentence);
+        } catch (error) {
+          console.error('Error processing pinyin:', error);
+          pairs = chars.map(char => [char, '']);
+        }
       }
+
+      if (!reverseSpelling.value) return pairs;
+      return pairs.map(([character, pinyin]) => [
+        character,
+        reverseSpellingText(pinyin),
+      ]);
     };
 
-    // Watch for window resize to recalculate lines
-    watch([interleaveLines, inputText, englishText, fontSize, pinyinFontSize, englishFontSize, showPinyin], () => {
-      if (interleaveLines.value) {
-        nextTick(() => updateContainerWidth())
-      }
-    })
+    // The interleaved layout is measured from the live container. Re-measure
+    // whenever the reader becomes visible or the editor changes its footprint;
+    // otherwise switching out of vertical mode can keep a stale (or zero)
+    // width and collapse every paragraph into one line.
+    const refreshInterleavedWidth = () => {
+      if (!interleaveLines.value) return
+      nextTick(() => {
+        updateContainerWidth()
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(updateContainerWidth)
+        }
+      })
+    }
+
+    watch(
+      [
+        interleaveLines,
+        verticalReading,
+        activeView,
+        mobileEditorCollapsed,
+        inputText,
+        englishText,
+        fontSize,
+        pinyinFontSize,
+        englishFontSize,
+        showPinyin,
+      ],
+      refreshInterleavedWidth,
+    )
 
     // Vertical columns need a fresh height and a rightmost starting position
     // whenever the reader enters vertical mode or loads a different article.
@@ -2805,7 +2866,8 @@ export default {
       collapseDoubledLetters,
       verticalReading,
       verticalReaderRef,
-      reverseTextForVertical,
+      reverseSpelling,
+      reverseSpellingText,
       pinyinFontSize,
       englishFontSize,
 
@@ -3760,10 +3822,13 @@ export default {
 }
 
 .vertical-column.english {
-  align-items: flex-end;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  text-align: right;
   text-transform: lowercase;
+}
+
+.vertical-column.english.is-reversed {
+  align-items: flex-end;
+  text-align: right;
 }
 
 .vertical-pair-row {

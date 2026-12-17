@@ -64,12 +64,28 @@ Everything is stored locally in your browser. There are no accounts, no servers,
 - **Incoming shares** — open a shared link or scan a QR code to import the article, with duplicate-merge handling.
 - **Shared-by attribution** — your profile name is attached to what you share.
 - **Bilingual payloads** — one code carries both languages; if an article is too large to encode, the app tells you and offers the JSON file instead.
+- **QR stream sharing** — for larger articles, open **Share → Stream with animated QR**. The article is gzip-compressed, split into 200–600 byte source blocks, and emitted as an endless LT-style fountain stream of XOR packets. Each frame is a self-describing V20–V30 QR code (byte mode, M/Q error correction, white quiet zone) carrying a session ID, sequence number, compressed length, block count, block size, and CRC32. Playback runs at an adjustable 10–30 FPS with a full-screen option, and starts/stops without any network or pairing.
+- **Loss-tolerant receiver** — open **Scan → Receive QR stream** on the other device and point its rear camera at the sender. The receiver accepts packets in any order, ignores duplicates automatically, discards frames from other sessions, shows live progress (`X packets collected, Y%`), and reconstructs from roughly 1.2–1.5× the source block count — comfortably surviving 30% missing frames. Collected packets are cached in `sessionStorage`, so refreshing the page rebuilds the decoder from saved packets without breaking reconstruction. An image upload fallback works on devices without a camera.
+- **Realistic stream estimates** — the sender shows the actual compressed size and configurable est. ideal/typical transfer time and throughput based on the chosen block size, symbols per QR, and FPS.
 
 ### QR scanner
 
 - **Camera scanning** — point your camera at a Little Hanzi QR code.
 - **Image import** — choose a screenshot or image of a QR code instead.
 - **Smart parsing** — accepts full app URLs, raw `share=` payloads, and JSON bundles, so QR codes can carry articles or library backups.
+- **QR stream receiver** — scans continuous animated stream frames at camera frame rate, with a live progress bar, automatic reconstruction and article display, copy/save to History, and refresh-safe progress.
+
+### QR stream architecture
+
+| Stage | Sender | Receiver |
+| --- | --- | --- |
+| Text | Article envelope (Chinese, English, metadata) | Parsed envelope shown as article/text |
+| Compression | gzip via `pako` | gunzip via `pako` |
+| Coding | LT-style sparse XOR fountain encoder | Incremental GF(2) Gaussian-elimination decoder |
+| Framing | `LH` magic, version, flags, session ID, total length, K, block size, packet count, `(seq, payload)` packets, CRC32 | Validates magic, version, CRC32, and session; drops duplicates/foreign frames |
+| Transport | Animated QR canvas loop at 10–30 FPS | `QrcodeStream` rear camera scan + local `zxing_reader.wasm` (bundled for offline use) |
+
+The shared codec lives in `src/utils/qrStreamCodec.js`, QR rendering helpers in `src/utils/qrStreamRender.js`, and the article envelope in `src/utils/streamPayload.js`.
 
 ### Backup and data
 
@@ -126,6 +142,9 @@ npm run build
 
 # Preview the production build
 npm run preview
+
+# Run the QR stream codec tests (compression, 30% frame loss, QR round trip)
+npm run test:qr-stream
 ```
 
 The app is built for the GitHub Pages subpath `/Little_Hanzi_Chinese/`. Pushing to `main` triggers the workflow in `.github/workflows/deploy.yml`, which builds `dist` and deploys it to the `gh-pages` branch.
@@ -137,8 +156,10 @@ The app is built for the GitHub Pages subpath `/Little_Hanzi_Chinese/`. Pushing 
 - **vite-plugin-pwa** — manifest, service worker, offline caching
 - **pinyin-pro** — Chinese romanization
 - **lucide-vue-next** — icons
-- **jsQR** — QR scanning
-- **qrcode** — QR generation
+- **jsQR** — QR scanning for single still-image/article codes
+- **vue-qrcode-reader + local ZXing WASM** — continuous camera QR stream scanning, offline
+- **qrcode** — QR generation and animated stream frame rendering
+- **pako** — gzip compression for QR stream payloads
 - **lz-string** — compressed share links
 
 ## Browser notes

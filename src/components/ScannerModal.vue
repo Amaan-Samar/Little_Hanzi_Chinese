@@ -47,6 +47,11 @@
           </button>
         </div>
 
+        <button class="stream-receive-btn" @click="openStream">
+          <RadioTower :size="16" />
+          Receive QR stream
+        </button>
+
         <p class="scanner-note">
           Camera scanning works best in Chrome, Edge, and Android browsers. If
           your browser blocks the camera, use Choose image instead.
@@ -58,7 +63,14 @@
 
 <script setup>
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { X, Camera, CameraOff, RefreshCw, ImageUp } from 'lucide-vue-next'
+import {
+  X,
+  Camera,
+  CameraOff,
+  RefreshCw,
+  ImageUp,
+  RadioTower,
+} from 'lucide-vue-next'
 import jsQR from 'jsqr'
 
 const props = defineProps({
@@ -68,7 +80,7 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(['close', 'detected'])
+const emit = defineEmits(['close', 'detected', 'open-stream'])
 
 const videoRef = ref(null)
 const cameraActive = ref(false)
@@ -113,6 +125,11 @@ const stopCamera = () => {
 const close = () => {
   stopCamera()
   emit('close')
+}
+
+const openStream = () => {
+  stopCamera()
+  emit('open-stream')
 }
 
 const decodeFrame = async () => {
@@ -191,6 +208,7 @@ const startCamera = async () => {
 
     scanTimer = setInterval(decodeFrame, 260)
   } catch (err) {
+    if (stopped) return
     console.error('Camera scan failed:', err)
     error.value =
       err?.name === 'NotAllowedError'
@@ -421,6 +439,31 @@ onBeforeUnmount(stopCamera)
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-top: 12px;
+}
+
+.stream-receive-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 11px 12px;
+  border: 1px solid #3558e8;
+  border-radius: 10px;
+  background: #4a6cf7;
+  color: white;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  box-shadow: 0 4px 12px rgba(74, 108, 247, 0.22);
+}
+
+.stream-receive-btn:hover {
+  background: #3558e8;
+  transform: translateY(-1px);
 }
 
 .secondary-btn {

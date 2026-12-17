@@ -30,6 +30,20 @@
             />
           </div>
 
+          <button class="stream-entry-btn" @click="openStream">
+            <span class="stream-entry-icon">
+              <QrCode :size="19" />
+            </span>
+            <span class="stream-entry-text">
+              <strong>Stream with animated QR</strong>
+              <span>
+                For longer articles — a looping fountain QR stream scanned by
+                the other device's camera. Works fully offline.
+              </span>
+            </span>
+            <ChevronRight :size="16" class="stream-entry-chevron" />
+          </button>
+
           <!-- One QR carries both languages. -->
           <div v-if="!qrTooLarge" class="qr-card">
             <img
@@ -125,6 +139,8 @@ import {
   AlertTriangle,
   Loader2,
   Share2,
+  QrCode,
+  ChevronRight,
 } from 'lucide-vue-next'
 import QRCode from 'qrcode'
 import {
@@ -142,7 +158,7 @@ const props = defineProps({
   displayName: { type: String, default: '' },
 })
 
-const emit = defineEmits(['close', 'save-name', 'notify'])
+const emit = defineEmits(['close', 'save-name', 'notify', 'open-stream'])
 
 const name = ref('')
 const qrFull = ref('')
@@ -201,6 +217,7 @@ const emitName = () => {
 const notify = (message, type = 'info') => emit('notify', message, type)
 
 const close = () => emit('close')
+const openStream = () => emit('open-stream')
 
 const renderQr = (url) =>
   QRCode.toDataURL(url, {
@@ -477,6 +494,65 @@ const shareFile = async () => {
 .text-input:focus {
   border-color: #4a6cf7;
   background: white;
+}
+
+.stream-entry-btn {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  margin-top: 14px;
+  padding: 11px 12px;
+  border: 1px solid #dbe4ff;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f5f8ff 0%, #eef2ff 100%);
+  color: #1e293b;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.stream-entry-btn:hover {
+  border-color: #b8c7ff;
+  box-shadow: 0 5px 14px rgba(74, 108, 247, 0.14);
+  transform: translateY(-1px);
+}
+
+.stream-entry-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #4a6cf7;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stream-entry-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.stream-entry-text strong {
+  font-size: 13px;
+  color: #27356f;
+}
+
+.stream-entry-text span {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #64748b;
+}
+
+.stream-entry-chevron {
+  flex-shrink: 0;
+  color: #7c8db5;
 }
 
 .qr-card {

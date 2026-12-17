@@ -91,6 +91,7 @@
       @close="closeShareModal"
       @save-name="handleSaveDisplayName"
       @notify="showToastMessage"
+      @open-stream="openStreamFromShare"
     />
 
     <!-- Database / backup Modal -->
@@ -115,6 +116,18 @@
       :isOpen="isScannerModalOpen"
       @close="closeScanner"
       @detected="handleScanDetected"
+      @open-stream="openStreamFromScanner"
+    />
+
+    <!-- QR Stream Modal -->
+    <QrStreamModal
+      :isOpen="isStreamModalOpen"
+      :article="streamSourceArticle"
+      :sharedBy="profile.name || displayName"
+      :initialTab="streamInitialTab"
+      @close="closeStreamModal"
+      @save-article="handleStreamArticle"
+      @notify="showToastMessage"
     />
 
     <div class="main-content">
@@ -721,6 +734,7 @@ import ConfirmModal from './ConfirmModal.vue';
 import ShareModal from './ShareModal.vue';
 import BackupModal from './BackupModal.vue';
 import ScannerModal from './ScannerModal.vue';
+import QrStreamModal from './QrStreamModal.vue';
 import BottomNav from './BottomNav.vue';
 import ProfilePanel from './ProfilePanel.vue';
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
@@ -751,6 +765,7 @@ export default {
     ShareModal,
     BackupModal,
     ScannerModal,
+    QrStreamModal,
     BottomNav,
     ProfilePanel,
     LoadingSpinner,
@@ -929,6 +944,9 @@ export default {
     const isShareModalOpen = ref(false)
     const isBackupModalOpen = ref(false)
     const isScannerModalOpen = ref(false)
+    const isStreamModalOpen = ref(false)
+    const streamInitialTab = ref('send')
+    const streamSourceArticle = ref(null)
     const shareTarget = ref(null)
     const resumeArticle = ref(null)
     // On phones the editor row is hidden while reading so the article itself
@@ -1054,6 +1072,17 @@ export default {
 
     const closeShareModal = () => {
       isShareModalOpen.value = false
+    }
+
+    const openStreamFromShare = () => {
+      streamSourceArticle.value = shareTarget.value
+      streamInitialTab.value = 'send'
+      isShareModalOpen.value = false
+      isStreamModalOpen.value = true
+    }
+
+    const closeStreamModal = () => {
+      isStreamModalOpen.value = false
     }
 
     const handleSaveDisplayName = (name) => {
@@ -1314,6 +1343,19 @@ export default {
 
     const closeScanner = () => {
       isScannerModalOpen.value = false
+    }
+
+    const openStreamFromScanner = () => {
+      isScannerModalOpen.value = false
+      streamSourceArticle.value = null
+      streamInitialTab.value = 'receive'
+      isStreamModalOpen.value = true
+    }
+
+    const handleStreamArticle = async (article) => {
+      if (!article) return
+      isStreamModalOpen.value = false
+      await applyIncomingShare(article)
     }
 
     const handleScanDetected = async (value) => {
@@ -2848,6 +2890,15 @@ export default {
       openScanner,
       closeScanner,
       handleScanDetected,
+
+      // QR stream
+      isStreamModalOpen,
+      streamInitialTab,
+      streamSourceArticle,
+      openStreamFromShare,
+      openStreamFromScanner,
+      closeStreamModal,
+      handleStreamArticle,
 
       // Data
       inputText,

@@ -7,7 +7,14 @@ export default defineConfig({
     vue(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icons/favicon-196.png', 'icons/apple-icon-180.png'],
+      includeAssets: [
+        'icons/favicon-196.png',
+        'icons/apple-icon-180.png',
+        'vendor/zxing_reader.wasm',
+      ],
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,wasm}'],
+      },
       manifest: {
         name: 'Little Hanzi Chinese',
         short_name: 'Chinese',

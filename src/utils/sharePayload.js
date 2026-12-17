@@ -1,6 +1,6 @@
 // Encoding helpers for QR article shares, scanned codes, and JSON bundles.
 import LZString from 'lz-string'
-import { splitParagraphs } from './textProcessing'
+import { splitParagraphs } from './textProcessing.js'
 
 export const SHARE_APP_ID = 'little-hanzi-chinese'
 export const SHARE_VERSION = 1

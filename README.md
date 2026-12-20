@@ -10,9 +10,9 @@ I built it for myself because I couldn't find an open-source reading tool that w
 
 ## What it does
 
-Paste Chinese text and its English translation, then read them together with pinyin pronunciation guides. Articles are saved on your device, organised into history tabs, and can be shared as a QR code, a link, or a JSON file. The whole app installs as a PWA and works offline.
+Paste Chinese text and its English translation, then read them together with pinyin pronunciation guides. Articles are saved on your device, organised into history tabs, and can be shared as a QR code, a link, or a JSON file. The whole app installs as a PWA and works offline, and the same app is packaged as an Android app built with Capacitor.
 
-Everything is stored locally in your browser. There are no accounts, no servers, and no tracking.
+Everything is stored locally on your device. There are no accounts, no servers, and no tracking. See [`PRIVACY.md`](PRIVACY.md) for the full privacy policy.
 
 ## Features
 
@@ -29,8 +29,8 @@ Everything is stored locally in your browser. There are no accounts, no servers,
 - **Reverse spelling** — an independent Settings toggle writes English words and pinyin right-to-left (“learning” → “gninrael”, “xué” → “éux”) in both horizontal and vertical reading. Chinese characters are unchanged, and the saved article keeps its normal spelling.
 - **Word counts** — every paragraph shows its Chinese character count and English word count, the top bar totals the whole article, and History cards show each article's counts.
 - **Separate text sizes** — adjust Chinese, pinyin, and English sizes independently, with a live preview in Settings.
-- **Seven Chinese fonts** — Noto Sans SC, Noto Serif SC, Inter, Roboto, Poppins, ZCOOL KuaiLe, and Ma Shan Zheng.
-- **Responsive layout** — designed for phones, tablets, and desktop, with a bottom navigation bar on every screen. On phones the editor tucks away while reading so the article stays centred, and a tray icon brings it back.
+- **Seven Chinese fonts** — Noto Sans SC, Noto Serif SC, Inter, Roboto, Poppins, ZCOOL KuaiLe, and Ma Shan Zheng. Latin fonts are self-hosted with `@fontsource` and CJK fonts use system fallbacks, so the app makes no remote font requests and stays fully offline.
+- **Responsive layout** — designed for phones, tablets, and desktop, with a bottom navigation bar on every screen. On phones the editor tucks away while reading so the article stays centred, a tray icon brings it back, and the bottom-nav labels are hidden so only the icons show (each button keeps an accessible label and title).
 
 ### Reading tools
 
@@ -83,7 +83,7 @@ Everything is stored locally in your browser. There are no accounts, no servers,
 | Compression | gzip via `pako` | gunzip via `pako` |
 | Coding | LT-style sparse XOR fountain encoder | Incremental GF(2) Gaussian-elimination decoder |
 | Framing | `LH` magic, version, flags, session ID, total length, K, block size, packet count, `(seq, payload)` packets, CRC32 | Validates magic, version, CRC32, and session; drops duplicates/foreign frames |
-| Transport | Animated QR canvas loop at 10–30 FPS | `QrcodeStream` rear camera scan + local `zxing_reader.wasm` (bundled for offline use) |
+| Transport | Animated QR canvas loop at 10–30 FPS | `QrcodeStream` rear camera scan + local `zxing_reader.wasm` (copied from the locked `zxing-wasm` npm dependency at build time for offline use) |
 
 The shared codec lives in `src/utils/qrStreamCodec.js`, QR rendering helpers in `src/utils/qrStreamRender.js`, and the article envelope in `src/utils/streamPayload.js`.
 
@@ -99,22 +99,27 @@ The shared codec lives in `src/utils/qrStreamCodec.js`, QR rendering helpers in 
 
 ### Profile
 
-- **Personal details** — name, email, phone, occupation, country, city, address, and a short bio.
+- **View-only profile card** — the Profile tab shows a compact name card with your photo or initials, name, occupation, optional location, contact details, and About bio. Empty fields stay hidden; editing is kept out of the main page.
+- **Settings entry** — a Settings button at the top of Profile opens a dedicated settings hub with its own subpages.
+- **Personal information** — edit your name, occupation, email, phone, optional location (country, city, address), and profile photo; clear the profile or scan a QR code from here.
+- **About you** — edit the short bio shown on your profile and with shared articles.
+- **Fonts and reading/layout settings** — each opens its own settings subpage for fonts, text sizes, visible languages, display order, vertical reading, interleaving, and spelling options.
+- **Database and export** — connect a JSON backup file, reconnect or disconnect it, download a backup, import a shared file, or share your library.
 - **Profile photo** — upload an image; it is automatically resized and centre-cropped to keep backups small.
-- **Full photo viewer** — click the avatar to view the photo full-screen, then change or remove it.
+- **Full photo viewer** — click the avatar to view the photo full-screen.
 - **Bottom-nav avatar** — your photo replaces the generic Profile icon in the navigation bar.
-- **Auto-saved instantly** — profile edits are saved immediately, so closing the tab never loses changes.
-- **Profile sections** — Profile, Location, About, Fonts, Settings, and Data, all in one place.
+- **Auto-saved instantly** — profile and settings edits are saved immediately, so closing the tab never loses changes.
 - **Share identity** — your profile name is used as the default “shared by” name.
 
-### App and PWA
+### App, PWA, and Android
 
-- **Installable** — add to your home screen on Android, iOS, and desktop.
-- **Offline support** — a service worker precaches the app shell so it opens without a network connection.
-- **Auto-updates** — the service worker updates in the background on new deployments.
+- **Installable** — add to your home screen on Android, iOS, and desktop as a PWA, or install the Android app.
+- **Offline support** — a service worker precaches the app shell on the web, and the Android app bundles all assets in the APK. Self-hosted fonts and locally generated ZXing WASM keep both versions offline.
+- **Auto-updates** — the web service worker updates in the background on new deployments.
 - **Home-only header** — the Home tab has article actions (new tab, share, scan, info); History and Profile stay clean.
-- **Bottom navigation** — Home, History, and Profile.
+- **Bottom navigation** — Home, History, and Profile; on phones only the icons are shown, with accessible labels retained.
 - **Info panel** — app explanation, reading tips, learning resources, and links to other projects.
+- **Android app** — Capacitor wrapper around the same app, app ID `com.amaansamar.littlehanzichinese`, built unsigned for F-Droid. See [`docs/FDROID.md`](docs/FDROID.md) for build and F-Droid instructions.
 
 ## Demo content
 
@@ -130,14 +135,15 @@ Paste them into the app to see how it works.
 ```bash
 # Clone the repo
 git clone https://github.com/Amaan-Samar/Little_Hanzi_Chinese.git
+cd Little_Hanzi_Chinese
 
 # Install dependencies
-npm install
+npm ci
 
 # Run locally
 npm run dev
 
-# Build for production
+# Build for production (web / PWA)
 npm run build
 
 # Preview the production build
@@ -147,20 +153,43 @@ npm run preview
 npm run test:qr-stream
 ```
 
-The app is built for the GitHub Pages subpath `/Little_Hanzi_Chinese/`. Pushing to `main` triggers the workflow in `.github/workflows/deploy.yml`, which builds `dist` and deploys it to the `gh-pages` branch.
+`public/vendor/zxing_reader.wasm` is not committed. `scripts/sync-zxing-wasm.mjs` copies it from the locked `zxing-wasm` dependency into `public/vendor/` before every dev, build, and test run; `npm run vendor:sync` runs the copy on its own.
+
+The web app is built for the GitHub Pages subpath `/Little_Hanzi_Chinese/`. Pushing to `main` triggers the workflow in `.github/workflows/deploy.yml`, which builds `dist` and deploys it to the `gh-pages` branch.
+
+## Android
+
+The Android app uses Capacitor 6 and the same Vue app. It needs Node.js 18+, JDK 17, and Android SDK Platform 34 / Build-Tools 34.0.0.
+
+```bash
+# Build web assets for Android (root base, no service worker)
+npm run build:android
+
+# Build and copy assets into the Android project
+npm run android:sync
+
+# Build an unsigned release APK
+npm run android:apk
+```
+
+The unsigned APK is written to `android/app/build/outputs/apk/release/app-release-unsigned.apk`. Sign it with your own keystore for local installation; never commit keystores. The GitHub Actions workflow in `.github/workflows/android.yml` builds the unsigned APK on pushes, tags, and pull requests and uploads it as an artifact.
+
+F-Droid metadata lives in `fastlane/metadata/android/en-US/`, and the build recipe template is in `fdroid/com.amaansamar.littlehanzichinese.yml`. See [`docs/FDROID.md`](docs/FDROID.md) for local build and signing steps, the release checklist, and F-Droid submission instructions.
 
 ## Tech stack
 
 - **Vue 3** — UI and reactivity
 - **Vite** — dev server and production build
-- **vite-plugin-pwa** — manifest, service worker, offline caching
+- **vite-plugin-pwa** — manifest, service worker, offline caching for the web build
+- **Capacitor 6** — Android app wrapper
 - **pinyin-pro** — Chinese romanization
 - **lucide-vue-next** — icons
 - **jsQR** — QR scanning for single still-image/article codes
-- **vue-qrcode-reader + local ZXing WASM** — continuous camera QR stream scanning, offline
+- **vue-qrcode-reader + zxing-wasm** — continuous camera QR stream scanning, offline
 - **qrcode** — QR generation and animated stream frame rendering
 - **pako** — gzip compression for QR stream payloads
 - **lz-string** — compressed share links
+- **@fontsource/inter, @fontsource/poppins, @fontsource/roboto** — self-hosted Latin fonts
 
 ## Browser notes
 
@@ -170,4 +199,4 @@ The app is built for the GitHub Pages subpath `/Little_Hanzi_Chinese/`. Pushing 
 
 ## License
 
-MIT
+MIT. See [`LICENSE`](LICENSE) and [`PRIVACY.md`](PRIVACY.md).

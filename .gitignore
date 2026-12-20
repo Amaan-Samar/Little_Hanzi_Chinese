@@ -33,3 +33,18 @@ src/views/test.vue
 
 practice/*
 data.txt
+
+# Android signing keys — never commit private keys
+*.keystore
+*.jks
+
+# Local Android/Gradle build output and machine-specific settings
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/*.iml
+
+# Generated from zxing-wasm during dev/build/test
+public/vendor/zxing_reader.wasm

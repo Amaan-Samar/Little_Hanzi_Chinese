@@ -443,13 +443,13 @@ const fontSizePresets = [12, 14, 16, 18, 20, 24, 28, 32]
 const subSizePresets = [6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32]
 
 const fontOptions = [
-  { value: 'NotoSansSC', label: 'Noto Sans SC', fontFamily: "'Noto Sans SC', 'Inter', sans-serif" },
-  { value: 'NotoSerifSC', label: 'Noto Serif SC', fontFamily: "'Noto Serif SC', Georgia, serif" },
-  { value: 'Inter', label: 'Inter', fontFamily: "'Inter', 'Noto Sans SC', sans-serif" },
-  { value: 'Roboto', label: 'Roboto', fontFamily: "'Roboto', 'Noto Sans SC', sans-serif" },
-  { value: 'Poppins', label: 'Poppins', fontFamily: "'Poppins', 'Noto Sans SC', sans-serif" },
-  { value: 'ZCOOLKuaiLe', label: 'ZCOOL KuaiLe', fontFamily: "'ZCOOL KuaiLe', cursive" },
-  { value: 'MaShanZheng', label: 'Ma Shan Zheng', fontFamily: "'Ma Shan Zheng', cursive" },
+  { value: 'NotoSansSC', label: 'Noto Sans SC', fontFamily: "'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', sans-serif" },
+  { value: 'NotoSerifSC', label: 'Noto Serif SC', fontFamily: "'Noto Serif SC', 'Noto Serif CJK SC', 'Songti SC', Georgia, serif" },
+  { value: 'Inter', label: 'Inter', fontFamily: "'Inter', 'Noto Sans CJK SC', sans-serif" },
+  { value: 'Roboto', label: 'Roboto', fontFamily: "'Roboto', 'Noto Sans CJK SC', sans-serif" },
+  { value: 'Poppins', label: 'Poppins', fontFamily: "'Poppins', 'Noto Sans CJK SC', sans-serif" },
+  { value: 'ZCOOLKuaiLe', label: 'ZCOOL KuaiLe', fontFamily: "'ZCOOL KuaiLe', 'KaiTi', 'STKaiti', cursive" },
+  { value: 'MaShanZheng', label: 'Ma Shan Zheng', fontFamily: "'Ma Shan Zheng', 'KaiTi', 'STKaiti', cursive" },
 ]
 
 const previewPairs = [

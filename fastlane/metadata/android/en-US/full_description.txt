@@ -1,0 +1,36 @@
+Little Hanzi Chinese is a reading-first app for learning Chinese. Instead of drilling flashcards, paste real Chinese text with an optional English translation and read it with pinyin beside every character, translations woven into each paragraph, and tools to bookmark, like, save, and share what you read.
+
+FEATURES
+
+Reading and display
+- Pinyin for every character, powered by pinyin-pro.
+- Paragraph-by-paragraph Chinese and English comparison, with interleaved lines or separate blocks.
+- Optional vertical reading: traditional columns read top-to-bottom and right-to-left, with every Hanzi keeping its pinyin.
+- Show or hide pinyin, Chinese, and English independently, and choose Chinese-first or English-first order.
+- Separate Chinese, pinyin, and English text sizes, with a live preview.
+- Seven reading fonts: Noto Sans SC, Noto Serif SC, ZCOOL KuaiLe, Ma Shan Zheng, Inter, Roboto, and Poppins. Latin fonts are self-hosted for offline use.
+- Simplified English mode and reverse spelling options for reading practice.
+
+Reading tools
+- Multi-article workspace tabs.
+- Bookmarks, likes, paragraph actions, and a resume banner.
+- Instant autosave and a History tab with Reading, Unread, Liked, Shared, All, and Archived views.
+- Word and character counts for every paragraph and article.
+
+Sharing
+- Share an article as a QR code, compressed link, JSON file, or shareable text file.
+- Offline QR stream sharing for larger articles: an animated fountain-coded QR stream sends the full article between two devices without a network or pairing.
+- Receive QR streams with the camera or an image upload, with live progress and automatic reconstruction.
+
+Profile and settings
+- A view-only profile card for your name, occupation, contact details, optional location, and bio.
+- Settings for personal information, About you, fonts, reading and layout, and database and export.
+- Profile photo upload with automatic resizing and a full-screen photo viewer.
+- Optional JSON database backups that include your library and profile.
+
+Privacy
+Everything is stored locally on your device. There are no accounts, no servers, no ads, and no tracking. The app works offline, uses no proprietary libraries, and requests no network resources while you read. Camera access is optional and used only when you choose to scan a QR code. External links open only when you tap them.
+
+Little Hanzi Chinese is free and open source software, licensed under the MIT License. Source code is available on GitHub.
+
+Privacy policy: https://github.com/Amaan-Samar/Little_Hanzi_Chinese/blob/main/PRIVACY.md

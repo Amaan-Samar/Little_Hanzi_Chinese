@@ -91,14 +91,7 @@
 
             <!-- Author appreciation card -->
             <div class="author-card">
-              <img
-                v-if="!authorAvatarFailed"
-                :src="author.avatarUrl"
-                :alt="author.name"
-                class="author-avatar"
-                @error="authorAvatarFailed = true"
-              />
-              <div v-else class="author-avatar author-avatar-fallback">
+              <div class="author-avatar author-avatar-fallback">
                 {{ author.name.charAt(0) }}
               </div>
 
@@ -163,14 +156,7 @@
                 <span v-if="app.isCurrent" class="app-current-badge">Here</span>
 
                 <div class="app-icon-wrap">
-                  <img
-                    v-if="!app.iconFailed"
-                    :src="app.iconUrl"
-                    :alt="app.name"
-                    class="app-icon"
-                    @error="app.iconFailed = true"
-                  />
-                  <span v-else class="app-icon-fallback">{{ app.fallbackIcon }}</span>
+                  <span class="app-icon-fallback">{{ app.fallbackIcon }}</span>
                 </div>
 
                 <div class="app-copy">
@@ -293,10 +279,8 @@ onBeforeUnmount(() => {
 const author = {
   name: 'Amaan Samar',
   githubUrl: 'https://github.com/Amaan-Samar',
-  avatarUrl: 'https://github.com/Amaan-Samar.png',
   tagline: 'Built for learners who want to read real Chinese, not drill flashcards.'
 }
-const authorAvatarFailed = ref(false)
 
 const resources = [
   // --- News (real reading practice) ---
@@ -364,9 +348,7 @@ const siblingApps = ref([
     language: 'Chinese',
     description: 'The app you\'re using right now — read Chinese with pinyin beside each character and inline English translations.',
     url: 'https://amaan-samar.github.io/Little_Hanzi_Chinese/',
-    iconUrl: 'https://amaan-samar.github.io/Little_Hanzi_Chinese/icons/favicon-196.png',
     fallbackIcon: '🀄',
-    iconFailed: false,
     isCurrent: true
   },
   {
@@ -374,9 +356,7 @@ const siblingApps = ref([
     language: 'Russian',
     description: 'Read Russian with romanization below each word and English translations, paragraph by paragraph.',
     url: 'https://amaan-samar.github.io/Little_Hanzi_Russian/',
-    iconUrl: 'https://amaan-samar.github.io/Little_Hanzi_Russian/icons/favicon-196.png',
     fallbackIcon: '🇷🇺',
-    iconFailed: false,
     isCurrent: false
   },
   {
@@ -384,9 +364,7 @@ const siblingApps = ref([
     language: 'Korean',
     description: 'Read Korean with romanization and English translations, paragraph by paragraph.',
     url: 'https://amaan-samar.github.io/Little_Hanzi_Korean/',
-    iconUrl: 'https://amaan-samar.github.io/Little_Hanzi_Korean/icons/favicon-196.png',
     fallbackIcon: '🇰🇷',
-    iconFailed: false,
     isCurrent: false
   },
   {
@@ -394,9 +372,7 @@ const siblingApps = ref([
     language: 'Japanese',
     description: 'Read Japanese with furigana annotations and English translations, paragraph by paragraph.',
     url: 'https://amaan-samar.github.io/Little_Hanzi_Japanese/',
-    iconUrl: 'https://amaan-samar.github.io/Little_Hanzi_Japanese/icons/favicon-196.png',
     fallbackIcon: '🇯🇵',
-    iconFailed: false,
     isCurrent: false
   },
   {
@@ -404,9 +380,7 @@ const siblingApps = ref([
     language: 'Greek',
     description: 'Read Greek text with transliteration and English translations — same clean reading experience.',
     url: 'https://amaan-samar.github.io/Little_Hanzi_Greek/',
-    iconUrl: 'https://amaan-samar.github.io/Little_Hanzi_Greek/icons/favicon-196.png',
     fallbackIcon: '🇬🇷',
-    iconFailed: false,
     isCurrent: false
   }
 ])

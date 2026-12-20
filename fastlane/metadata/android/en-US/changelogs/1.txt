@@ -1,0 +1,7 @@
+Initial Android release.
+
+- Read Chinese with pinyin beside each character and inline English translations.
+- Offline library with history, bookmarks, likes, and workspace tabs.
+- Share articles with QR codes, animated QR streams, links, or files.
+- Local-only profile and settings with optional JSON database backups.
+- Self-hosted fonts, no ads, and no tracking.

@@ -315,37 +315,37 @@ const fontOptions = [
   {
     value: 'NotoSansSC',
     label: 'Noto Sans SC',
-    fontFamily: "'Noto Sans SC', 'Inter', sans-serif",
+    fontFamily: "'Noto Sans SC', 'Noto Sans CJK SC', 'Inter', 'PingFang SC', sans-serif",
   },
   {
     value: 'NotoSerifSC',
     label: 'Noto Serif SC',
-    fontFamily: "'Noto Serif SC', Georgia, serif",
+    fontFamily: "'Noto Serif SC', 'Noto Serif CJK SC', 'Songti SC', Georgia, serif",
   },
   {
     value: 'Inter',
     label: 'Inter',
-    fontFamily: "'Inter', 'Noto Sans SC', sans-serif",
+    fontFamily: "'Inter', 'Noto Sans CJK SC', sans-serif",
   },
   {
     value: 'Roboto',
     label: 'Roboto',
-    fontFamily: "'Roboto', 'Noto Sans SC', sans-serif",
+    fontFamily: "'Roboto', 'Noto Sans CJK SC', sans-serif",
   },
   {
     value: 'Poppins',
     label: 'Poppins',
-    fontFamily: "'Poppins', 'Noto Sans SC', sans-serif",
+    fontFamily: "'Poppins', 'Noto Sans CJK SC', sans-serif",
   },
   {
     value: 'ZCOOLKuaiLe',
     label: 'ZCOOL KuaiLe',
-    fontFamily: "'ZCOOL KuaiLe', cursive",
+    fontFamily: "'ZCOOL KuaiLe', 'KaiTi', 'STKaiti', cursive",
   },
   {
     value: 'MaShanZheng',
     label: 'Ma Shan Zheng',
-    fontFamily: "'Ma Shan Zheng', cursive",
+    fontFamily: "'Ma Shan Zheng', 'KaiTi', 'STKaiti', cursive",
   },
 ]
 

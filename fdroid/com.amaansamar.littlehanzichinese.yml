@@ -1,0 +1,43 @@
+# F-Droid build recipe template for Little Hanzi Chinese.
+# Copy this file to fdroiddata as metadata/com.amaansamar.littlehanzichinese.yml.
+# See docs/FDROID.md for the release and submission checklist.
+
+Categories:
+  - Science & Education
+License: MIT
+AuthorName: Amaan Samar
+AuthorWebSite: https://github.com/Amaan-Samar
+WebSite: https://amaan-samar.github.io/Little_Hanzi_Chinese/
+SourceCode: https://github.com/Amaan-Samar/Little_Hanzi_Chinese
+IssueTracker: https://github.com/Amaan-Samar/Little_Hanzi_Chinese/issues
+Changelog: https://github.com/Amaan-Samar/Little_Hanzi_Chinese/releases
+
+AutoName: Little Hanzi Chinese
+
+RepoType: git
+Repo: https://github.com/Amaan-Samar/Little_Hanzi_Chinese.git
+
+Builds:
+  - versionName: 1.0.0
+    versionCode: 1
+    # Tag the release commit with v1.0.0 before submitting. F-Droid accepts a
+    # tag or a full commit SHA; a full SHA is preferred for reproducibility.
+    commit: v1.0.0
+    sudo:
+      - apt-get update
+      - apt-get install -y nodejs npm
+    subdir: android
+    gradle:
+      - yes
+    # F-Droid's default APK lookup expects <subdir>/build/..., but the Android
+    # app module writes to <subdir>/app/build/...
+    output: app/build/outputs/apk/release/app-release-unsigned.apk
+    build:
+      - cd .. && npm ci
+      - cd .. && npm run build:android
+      - cd .. && npx cap sync android
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 1.0.0
+CurrentVersionCode: 1

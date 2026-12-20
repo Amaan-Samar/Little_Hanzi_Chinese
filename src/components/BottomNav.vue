@@ -5,6 +5,8 @@
       :key="tab.id"
       class="nav-tab"
       :class="{ active: modelValue === tab.id }"
+      :aria-label="tab.label"
+      :title="tab.label"
       @click="$emit('update:modelValue', tab.id)"
     >
       <span class="nav-icon">
@@ -115,6 +117,16 @@ const tabs = [
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.01em;
+}
+
+@media (max-width: 768px) {
+  .nav-label {
+    display: none;
+  }
+
+  .nav-tab {
+    padding: 9px 8px;
+  }
 }
 
 @media (max-width: 480px) {

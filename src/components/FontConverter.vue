@@ -2282,13 +2282,13 @@ export default {
 
     // Font configurations
     const fonts = {
-      NotoSansSC: "'Noto Sans SC', 'Inter', sans-serif",
-      NotoSerifSC: "'Noto Serif SC', 'Georgia', serif",
-      Inter: "'Inter', 'Noto Sans SC', sans-serif",
-      Roboto: "'Roboto', 'Noto Sans SC', sans-serif",
-      Poppins: "'Poppins', 'Noto Sans SC', sans-serif",
-      ZCOOLKuaiLe: "'ZCOOL KuaiLe', cursive",
-      MaShanZheng: "'Ma Shan Zheng', cursive",
+      NotoSansSC: "'Noto Sans SC', 'Noto Sans CJK SC', 'Inter', 'PingFang SC', sans-serif",
+      NotoSerifSC: "'Noto Serif SC', 'Noto Serif CJK SC', 'Songti SC', 'Georgia', serif",
+      Inter: "'Inter', 'Noto Sans CJK SC', sans-serif",
+      Roboto: "'Roboto', 'Noto Sans CJK SC', sans-serif",
+      Poppins: "'Poppins', 'Noto Sans CJK SC', sans-serif",
+      ZCOOLKuaiLe: "'ZCOOL KuaiLe', 'KaiTi', 'STKaiti', cursive",
+      MaShanZheng: "'Ma Shan Zheng', 'KaiTi', 'STKaiti', cursive",
     };
 
     const getFontFamily = computed(() => fonts[selectedFont.value]);

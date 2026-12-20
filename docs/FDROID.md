@@ -10,7 +10,9 @@ The Android package is `com.amaansamar.littlehanzichinese`, with display name **
 ## Requirements
 
 - Node.js 18 or newer and npm
-- JDK 17
+- JDK 17 or 21 (the release build has been verified with OpenJDK 21 on
+  Debian 13, where JDK 17 is no longer packaged; Gradle 8.2.1 and AGP 8.2.1
+  work with it)
 - Android SDK Platform 34 and Build-Tools 34.0.0
 - Gradle 8.2 or newer (the Android project uses Android Gradle Plugin 8.2.1)
 
@@ -25,6 +27,12 @@ npx cap sync android
 cd android
 ./gradlew assembleRelease
 ```
+
+Make sure `ANDROID_HOME` points at your Android SDK (for example
+`export ANDROID_HOME="$HOME/android-sdk"`) and `JAVA_HOME` points at your JDK
+(OpenJDK 21 is fine on Debian 13). You can also run `npm run android:sync`
+followed by `cd android && ./gradlew assembleRelease --no-daemon`. A clean
+local release build with OpenJDK 21 produced a ~6.4 MB unsigned APK.
 
 The unsigned APK is written to:
 
@@ -90,18 +98,122 @@ Key build details:
 
 ### Submitting to F-Droid
 
-1. Make sure the release commit has a `vX.Y.Z` tag and that `fastlane/metadata/android/en-US/` contains the listing texts, icon, screenshots, and `changelogs/<versionCode>.txt`.
-2. Fork `https://gitlab.com/fdroid/fdroiddata` and clone your fork.
-3. Copy `fdroid/com.amaansamar.littlehanzichinese.yml` to `metadata/com.amaansamar.littlehanzichinese.yml`.
-4. Update `Builds` with the new `versionName`, `versionCode`, and `commit` (full SHA of the release tag is recommended), and update `CurrentVersion` / `CurrentVersionCode`.
-5. Validate and test-build with `fdroidserver`:
+F-Droid does not have a developer upload portal like Google Play. You submit a
+merge request to the `fdroiddata` metadata repository; F-Droid then builds and
+signs the APK from your tagged source. You do not need an F-Droid account, but
+you do need a GitLab account.
+
+#### 1. Prepare the release in your repository
+
+1. Make sure the release is committed on `main`.
+2. Bump `versionName` and `versionCode` in `android/app/build.gradle` (and
+   `package.json`) and add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`.
+3. Tag the release and push the tag:
 
    ```bash
-   fdroid lint com.amaansamar.littlehanzichinese
-   fdroid build -v -l com.amaansamar.littlehanzichinese
+   git tag -a v1.0.0 -m "Little Hanzi Chinese 1.0.0"
+   git push origin main --tags
    ```
 
-6. Commit, push your fork, and open a merge request against `fdroiddata`.
+4. Check the listing metadata in `fastlane/metadata/android/en-US/`:
+   `title.txt`, `short_description.txt`, `full_description.txt`,
+   `changelogs/<versionCode>.txt`, `images/icon.png`, and
+   `images/phoneScreenshots/*.png` (F-Droid requires 3–8 phone screenshots).
+5. Confirm the repository has no proprietary binaries or trackers. This repo
+   keeps `zxing_reader.wasm` out of git and generates it from the locked
+   `zxing-wasm` npm package during the build.
+
+#### 2. Create the metadata file in `fdroiddata`
+
+1. Create a GitLab account at <https://gitlab.com> if you do not have one.
+2. Fork <https://gitlab.com/fdroid/fdroiddata>.
+3. Clone your fork:
+
+   ```bash
+   git clone https://gitlab.com/<your-gitlab-username>/fdroiddata.git
+   cd fdroiddata
+   git checkout -b little-hanzi-chinese
+   ```
+
+4. Copy the recipe template into the metadata directory:
+
+   ```bash
+   cp /path/to/Little_Hanzi_Chinese/fdroid/com.amaansamar.littlehanzichinese.yml \
+      metadata/com.amaansamar.littlehanzichinese.yml
+   ```
+
+5. Edit `metadata/com.amaansamar.littlehanzichinese.yml`:
+   - Replace `commit: v1.0.0` with the full commit SHA of the release tag for
+     reproducibility (optional but preferred):
+
+     ```bash
+     git -C /path/to/Little_Hanzi_Chinese rev-parse v1.0.0
+     ```
+
+   - Keep `versionName: 1.0.0` and `versionCode: 1` in sync with
+     `android/app/build.gradle`.
+   - Keep `CurrentVersion` and `CurrentVersionCode` in sync with the same
+     release.
+   - Keep `subdir: android` and
+     `output: app/build/outputs/apk/release/app-release-unsigned.apk`.
+
+#### 3. Test the recipe locally (recommended)
+
+Install `fdroidserver` (for example with `pipx install fdroidserver`, or from
+your distribution's `fdroidserver` package) and make sure the Android SDK,
+JDK, and Gradle requirements from the top of this document are available.
+
+From the `fdroiddata` checkout:
+
+```bash
+fdroid lint com.amaansamar.littlehanzichinese
+fdroid build -v -l com.amaansamar.littlehanzichinese
+```
+
+`fdroid lint` checks the metadata fields. `fdroid build -v -l` performs a local
+build of the recipe. Fix any build or metadata errors before opening the merge
+request. If you cannot run `fdroid build` locally, the F-Droid issuebot will
+test your merge request automatically and post the log.
+
+#### 4. Open the merge request
+
+1. Commit and push your branch:
+
+   ```bash
+   git add metadata/com.amaansamar.littlehanzichinese.yml
+   git commit -m "New app: Little Hanzi Chinese"
+   git push -u origin little-hanzi-chinese
+   ```
+
+2. Open a merge request from your branch to `fdroid/fdroiddata`'s `master`
+   branch on GitLab.
+3. Use a clear title such as `New app: com.amaansamar.littlehanzichinese` and
+   mention in the description:
+   - the app name and what it does,
+   - that the source is MIT-licensed,
+   - the tag you are submitting (`v1.0.0`),
+   - that the app is local-only with no tracking, and
+   - that the build recipe was tested locally (or note that you need the
+     issuebot to test it).
+4. Watch the merge request comments. The F-Droid issuebot and reviewers may
+   ask for recipe adjustments, such as a different Gradle/Java setup or a
+   `scanignore`/`scandelete` entry. Respond or push fixes to your branch; the
+   MR updates automatically.
+5. Once approved and merged, F-Droid builds the APK from your tagged source,
+   signs it with F-Droid's key, and publishes it in the main repository. The
+   app then appears in the F-Droid client after the next index update.
+
+#### 5. Publishing future versions
+
+1. Bump `versionName` and `versionCode` in `android/app/build.gradle` and
+   `package.json`.
+2. Add `fastlane/metadata/android/en-US/changelogs/<newVersionCode>.txt`.
+3. Commit, tag `vX.Y.Z`, and push the tag.
+4. Because the recipe uses `AutoUpdateMode: Version` and
+   `UpdateCheckMode: Tags`, F-Droid can detect the new tag automatically. If
+   the listing does not update on its own, open another `fdroiddata` merge
+   request updating the `Builds` entry, `CurrentVersion`, and
+   `CurrentVersionCode`.
 
 ## Release checklist
 

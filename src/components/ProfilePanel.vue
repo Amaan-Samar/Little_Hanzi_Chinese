@@ -1,20 +1,17 @@
 <template>
   <section class="profile-panel">
     <template v-if="!showSettings">
-      <header class="profile-page-head">
-        <div class="page-heading">
-          <p class="page-kicker">Account</p>
-          <h1>Profile</h1>
-        </div>
+      <div class="profile-toolbar">
         <button
           class="settings-entry-btn"
           type="button"
+          aria-label="Settings"
+          title="Settings"
           @click="showSettings = true"
         >
-          <Settings :size="16" />
-          Settings
+          <Settings :size="20" />
         </button>
-      </header>
+      </div>
 
       <article class="profile-card">
         <div class="identity-row">
@@ -48,15 +45,31 @@
           </div>
         </div>
 
-        <dl v-if="detailRows.length" class="detail-list">
-          <div v-for="row in detailRows" :key="row.key" class="detail-row">
-            <dt>
-              <component :is="row.icon" :size="15" />
-              <span>{{ row.label }}</span>
-            </dt>
-            <dd>{{ row.value }}</dd>
-          </div>
-        </dl>
+        <div v-if="detailRows.length" class="detail-list">
+          <button
+            v-for="row in detailRows"
+            :key="row.key"
+            type="button"
+            class="detail-row"
+            :class="{
+              'is-copying': copyingKey === row.key,
+              'is-copied': copiedKey === row.key,
+            }"
+            :title="`Hold to copy ${row.label.toLowerCase()}`"
+            :aria-label="`${row.label}: ${row.value}. Hold for 2 seconds to copy.`"
+            @pointerdown="startCopyHold(row, $event)"
+            @pointerup="cancelCopyHold"
+            @pointerleave="cancelCopyHold"
+            @pointercancel="cancelCopyHold"
+            @contextmenu.prevent
+          >
+            <component :is="row.icon" :size="14" />
+            <span class="detail-value">{{ row.value }}</span>
+            <span v-if="copiedKey === row.key" class="copy-feedback">
+              Copied
+            </span>
+          </button>
+        </div>
 
         <p v-if="!hasProfileDetails" class="empty-profile-note">
           Add your name, contact details and a short bio from Settings. They
@@ -128,7 +141,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import {
   Briefcase,
   FileText,
@@ -139,6 +152,7 @@ import {
   X,
 } from 'lucide-vue-next'
 import ProfileSettings from './ProfileSettings.vue'
+import { copyText } from '../utils/clipboard'
 
 const props = defineProps({
   profile: {
@@ -172,6 +186,41 @@ defineEmits([
 
 const showSettings = ref(false)
 const isPhotoViewerOpen = ref(false)
+const copyingKey = ref('')
+const copiedKey = ref('')
+let copyHoldTimer = null
+let copiedTimer = null
+const COPY_HOLD_MS = 2000
+
+const cancelCopyHold = () => {
+  if (copyHoldTimer) {
+    clearTimeout(copyHoldTimer)
+    copyHoldTimer = null
+  }
+  copyingKey.value = ''
+}
+
+const startCopyHold = (row, event) => {
+  if (event.pointerType === 'mouse' && event.button !== 0) return
+  cancelCopyHold()
+  copyingKey.value = row.key
+  copyHoldTimer = setTimeout(async () => {
+    copyHoldTimer = null
+    const copied = await copyText(row.value)
+    copyingKey.value = ''
+    if (!copied) return
+    copiedKey.value = row.key
+    if (copiedTimer) clearTimeout(copiedTimer)
+    copiedTimer = setTimeout(() => {
+      copiedKey.value = ''
+    }, 1800)
+  }, COPY_HOLD_MS)
+}
+
+onBeforeUnmount(() => {
+  cancelCopyHold()
+  if (copiedTimer) clearTimeout(copiedTimer)
+})
 
 const trimmed = (value) => String(value || '').trim()
 
@@ -246,51 +295,30 @@ const hasProfileDetails = computed(
   padding: 22px 16px 130px;
 }
 
-.profile-page-head {
+.profile-toolbar {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 14px;
-}
-
-.page-kicker {
-  margin: 0 0 2px;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: #94a3b8;
-}
-
-.page-heading h1 {
-  margin: 0;
-  font-size: 23px;
-  line-height: 1.2;
-  color: #1f2937;
+  justify-content: flex-end;
+  margin-bottom: 8px;
 }
 
 .settings-entry-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 9px 13px;
-  border-radius: 10px;
-  border: 1px solid #dfe5ee;
-  background: white;
-  color: #334155;
-  font: inherit;
-  font-size: 12.5px;
-  font-weight: 700;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: #7b8797;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
-  transition: all 0.18s ease;
+  transition: color 0.18s ease, background 0.18s ease;
 }
 
 .settings-entry-btn:hover {
-  border-color: #c8d3e5;
   color: #4a6cf7;
-  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.7);
 }
 
 .profile-card,
@@ -390,39 +418,76 @@ button.avatar-button:hover {
 .detail-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 8px 12px;
-  margin: 16px 0 0;
-  padding-top: 14px;
+  gap: 6px 10px;
+  margin: 14px 0 0;
+  padding-top: 12px;
   border-top: 1px solid #eef2f7;
 }
 
 .detail-row {
-  min-width: 0;
-  padding: 10px 12px;
-  border-radius: 11px;
-  background: #f8fafc;
-  border: 1px solid #eef2f7;
-}
-
-.detail-row dt {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin: 0;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #94a3b8;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #eef2f7;
+  color: #64748b;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 
-.detail-row dd {
-  margin: 4px 0 0;
-  font-size: 13px;
-  font-weight: 600;
+.detail-row:hover {
+  background: #f1f5f9;
+}
+
+.detail-row svg {
+  flex-shrink: 0;
+}
+
+.detail-row.is-copying {
+  background: #eef1ff;
+  border-color: #d8defb;
+  color: #4a6cf7;
+}
+
+.detail-row.is-copied {
+  color: #059669;
+  border-color: #bbf7d0;
+  background: #ecfdf5;
+}
+
+.detail-value {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 500;
   line-height: 1.4;
-  color: #334155;
-  word-break: break-word;
+  color: #475569;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail-row.is-copied .detail-value {
+  color: #059669;
+}
+
+.copy-feedback {
+  flex-shrink: 0;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #059669;
 }
 
 .empty-profile-note {
@@ -545,10 +610,6 @@ button.avatar-button:hover {
 @media (max-width: 640px) {
   .profile-panel {
     padding: 16px 12px 128px;
-  }
-
-  .profile-page-head {
-    align-items: center;
   }
 
   .profile-card,

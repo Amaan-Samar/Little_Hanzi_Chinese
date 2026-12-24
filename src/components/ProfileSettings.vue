@@ -1,15 +1,15 @@
 <template>
   <div class="profile-settings">
     <header class="settings-page-head">
-      <button class="back-btn" type="button" @click="goBack">
-        <ArrowLeft :size="16" />
-        {{ page === 'hub' ? 'Profile' : 'Settings' }}
+      <button
+        class="back-btn"
+        type="button"
+        :aria-label="page === 'hub' ? 'Back to profile' : 'Back to settings'"
+        :title="page === 'hub' ? 'Back to profile' : 'Back to settings'"
+        @click="goBack"
+      >
+        <ArrowLeft :size="19" />
       </button>
-      <div class="head-copy">
-        <p class="page-kicker">Profile</p>
-        <h1>{{ pageTitle }}</h1>
-        <p v-if="pageSubtitle" class="page-subtitle">{{ pageSubtitle }}</p>
-      </div>
     </header>
 
     <!-- Settings hub ----------------------------------------------------- -->
@@ -398,27 +398,6 @@ const MAX_PHOTO_BYTES = 12 * 1024 * 1024
 const PHOTO_SIZE = 256
 const PHOTO_MAX_CHARS = 400000
 
-const pageTitles = {
-  hub: 'Settings',
-  personal: 'Personal information',
-  about: 'About you',
-  fonts: 'Fonts',
-  display: 'Reading & layout',
-  data: 'Database & export',
-}
-
-const pageSubtitles = {
-  hub: 'Manage your profile details, reading preferences and backups.',
-  personal: 'Edit the details shown on your profile card.',
-  about: 'Write a short introduction for your profile.',
-  fonts: 'Choose font sizes and the typeface used for Hanzi.',
-  display: 'Control visible languages, order and reading modes.',
-  data: 'Connect a backup file or move your library safely.',
-}
-
-const pageTitle = computed(() => pageTitles[page.value] || 'Settings')
-const pageSubtitle = computed(() => pageSubtitles[page.value] || '')
-
 const initials = computed(() => {
   const name = (props.profile.name || '').trim()
   if (!name) return '你'
@@ -658,53 +637,27 @@ const handlePhotoFile = (event) => {
 }
 
 .settings-page-head {
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
 .back-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  margin-bottom: 12px;
-  padding: 6px 10px 6px 7px;
-  border: 1px solid #e2e8f0;
-  border-radius: 9px;
-  background: white;
-  color: #475569;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #64748b;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: color 0.18s ease, background 0.18s ease;
 }
 
 .back-btn:hover {
-  border-color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.7);
   color: #4a6cf7;
-  transform: translateX(-1px);
-}
-
-.page-kicker {
-  margin: 0 0 2px;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: #94a3b8;
-}
-
-.head-copy h1 {
-  margin: 0;
-  font-size: 23px;
-  line-height: 1.2;
-  color: #1f2937;
-}
-
-.page-subtitle {
-  margin: 5px 0 0;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: #64748b;
 }
 
 .settings-menu {

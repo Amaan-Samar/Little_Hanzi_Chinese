@@ -224,15 +224,12 @@
           :title="mobileEditorCollapsed ? 'Show editor' : 'Hide editor'"
           @click="mobileEditorCollapsed = !mobileEditorCollapsed"
         >
-          <PanelTopOpen v-if="mobileEditorCollapsed" :size="18" />
-          <PanelTopClose v-else :size="18" />
+          <ChevronsUp v-if="!mobileEditorCollapsed" :size="18" />
+          <ChevronsDown v-else :size="18" />
         </button>
 
-        <!-- Vertical reading: right-to-left columns in one horizontal strip. -->
+        <!-- Vertical reading: vertical columns stacked in normal page flow. -->
         <div v-if="verticalReading" class="vertical-reader-shell">
-          <div class="vertical-reader-hint">
-            <span>Scroll sideways to read</span>
-          </div>
           <div
             ref="verticalReaderRef"
             class="vertical-reader"
@@ -255,12 +252,11 @@
                 @click="handleParagraphClick(blockIndex)"
               >
                 <div class="paragraph-topline">
-                  <span class="lang-badge">{{ showChinese ? 'CN' : 'EN' }}</span>
-                  <span v-if="showChinese && paragraphStats[blockIndex]" class="paragraph-word-count">
-                    {{ paragraphStats[blockIndex].chineseCharacters }} 字
+                  <span v-if="showChinese && paragraphStats[blockIndex]" class="paragraph-stat">
+                    CN{{ paragraphStats[blockIndex].chineseCharacters }}
                   </span>
-                  <span v-if="showEnglish && paragraphStats[blockIndex]" class="paragraph-word-count">
-                    {{ paragraphStats[blockIndex].englishWords }} words
+                  <span v-if="showEnglish && paragraphStats[blockIndex]" class="paragraph-stat">
+                    EN{{ paragraphStats[blockIndex].englishWords }}
                   </span>
                 </div>
 
@@ -377,9 +373,8 @@
                 <!-- English first, then Chinese -->
                 <div v-if="showEnglish && englishSegments[sentenceId]" class="english-translation-box">
                   <div class="paragraph-topline english-topline">
-                    <span class="lang-badge en">EN</span>
-                    <span v-if="paragraphStats[sentenceId]" class="paragraph-word-count">
-                      {{ paragraphStats[sentenceId].englishWords }} words
+                    <span v-if="paragraphStats[sentenceId]" class="paragraph-stat">
+                      EN{{ paragraphStats[sentenceId].englishWords }}
                     </span>
                   </div>
                   <div class="english-text" :style="{ fontSize: `${englishFontSize}px`, lineHeight: '1.5' }">
@@ -394,9 +389,8 @@
                   @click="handleParagraphClick(sentenceId)"
                 >
                   <div class="paragraph-topline">
-                    <span class="lang-badge">CN</span>
-                    <span v-if="paragraphStats[sentenceId]" class="paragraph-word-count">
-                      {{ paragraphStats[sentenceId].chineseCharacters }} 字
+                    <span v-if="paragraphStats[sentenceId]" class="paragraph-stat">
+                      CN{{ paragraphStats[sentenceId].chineseCharacters }}
                     </span>
                   </div>
                   <div class="paragraph-actions">
@@ -450,9 +444,8 @@
                   @click="handleParagraphClick(sentenceId)"
                 >
                   <div class="paragraph-topline">
-                    <span class="lang-badge">CN</span>
-                    <span v-if="paragraphStats[sentenceId]" class="paragraph-word-count">
-                      {{ paragraphStats[sentenceId].chineseCharacters }} 字
+                    <span v-if="paragraphStats[sentenceId]" class="paragraph-stat">
+                      CN{{ paragraphStats[sentenceId].chineseCharacters }}
                     </span>
                   </div>
                   <div class="paragraph-actions">
@@ -498,9 +491,8 @@
 
                 <div v-if="showEnglish && englishSegments[sentenceId]" class="english-translation-box">
                   <div class="paragraph-topline english-topline">
-                    <span class="lang-badge en">EN</span>
-                    <span v-if="paragraphStats[sentenceId]" class="paragraph-word-count">
-                      {{ paragraphStats[sentenceId].englishWords }} words
+                    <span v-if="paragraphStats[sentenceId]" class="paragraph-stat">
+                      EN{{ paragraphStats[sentenceId].englishWords }}
                     </span>
                   </div>
                   <div class="english-text" :style="{ fontSize: `${englishFontSize}px`, lineHeight: '1.5' }">
@@ -524,12 +516,11 @@
                 @click="handleParagraphClick(blockIndex)"
               >
                 <div class="paragraph-topline">
-                  <span class="lang-badge">{{ showChinese ? 'CN' : 'EN' }}</span>
-                  <span v-if="showChinese && paragraphStats[blockIndex]" class="paragraph-word-count">
-                    {{ paragraphStats[blockIndex].chineseCharacters }} 字
+                  <span v-if="showChinese && paragraphStats[blockIndex]" class="paragraph-stat">
+                    CN{{ paragraphStats[blockIndex].chineseCharacters }}
                   </span>
-                  <span v-if="showEnglish && paragraphStats[blockIndex]" class="paragraph-word-count">
-                    {{ paragraphStats[blockIndex].englishWords }} words
+                  <span v-if="showEnglish && paragraphStats[blockIndex]" class="paragraph-stat">
+                    EN{{ paragraphStats[blockIndex].englishWords }}
                   </span>
                 </div>
                 <div class="paragraph-actions">
@@ -723,8 +714,8 @@ import {
   MoreVertical,
   Heart,
   PencilLine,
-  PanelTopOpen,
-  PanelTopClose,
+  ChevronsUp,
+  ChevronsDown,
   Copy,
   Share2,
   ScanLine,
@@ -780,8 +771,8 @@ export default {
     MoreVertical,
     Heart,
     PencilLine,
-    PanelTopOpen,
-    PanelTopClose,
+    ChevronsUp,
+    ChevronsDown,
     Copy,
     Share2,
     ScanLine,
@@ -1410,8 +1401,8 @@ export default {
       const el = document.querySelector(`[data-paragraph-index="${index}"]`)
       if (!el) return
 
-      // Vertical reading scrolls inside its own strip, so centre the saved
-      // paragraph there before bringing the strip itself into view.
+      // Vertical reading scrolls inside its own panel, so centre the saved
+      // paragraph there before bringing the panel itself into view.
       if (verticalReading.value && verticalReaderRef.value) {
         const reader = verticalReaderRef.value
         const readerRect = reader.getBoundingClientRect()
@@ -1419,10 +1410,10 @@ export default {
         const previous = reader.style.scrollBehavior
         reader.style.scrollBehavior = 'auto'
         const target =
-          reader.scrollLeft +
-          (elRect.left - readerRect.left) -
-          (reader.clientWidth - elRect.width) / 2
-        reader.scrollLeft = Math.max(0, target)
+          reader.scrollTop +
+          (elRect.top - readerRect.top) -
+          (reader.clientHeight - elRect.height) / 2
+        reader.scrollTop = Math.max(0, target)
         reader.style.scrollBehavior = previous
       }
 
@@ -2436,11 +2427,11 @@ export default {
     const scrollVerticalToStart = () => {
       const el = verticalReaderRef.value
       if (!el) return
-      // Jump straight to the rightmost column; the CSS smooth behaviour is for
+      // Jump straight to the first paragraph; the CSS smooth behaviour is for
       // deliberate navigation, not for opening the article.
       const previous = el.style.scrollBehavior
       el.style.scrollBehavior = 'auto'
-      el.scrollLeft = el.scrollWidth
+      el.scrollTop = 0
       el.style.scrollBehavior = previous
     }
 
@@ -2988,8 +2979,8 @@ export default {
       MoreVertical,
       Heart,
       PencilLine,
-      PanelTopOpen,
-      PanelTopClose,
+      ChevronsUp,
+      ChevronsDown,
       Copy,
       isEditModalOpen,
       editModalTitle,
@@ -3131,28 +3122,26 @@ export default {
   display: none;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 30px;
   padding: 0;
-  border: 1px solid #dbe3f0;
-  border-radius: 999px;
-  background: #ffffff;
-  color: #4a6cf7;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #a3acb9;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  box-shadow: none;
+  transition: color 0.18s ease;
 }
 
-.mobile-editor-toggle:hover {
-  background: #f5f8ff;
-  border-color: #c7d4f5;
-}
-
+.mobile-editor-toggle:hover,
 .mobile-editor-toggle:active {
-  transform: scale(0.94);
+  background: transparent;
+  color: #7b8797;
 }
 
 .mobile-editor-toggle:focus-visible {
-  outline: 2px solid #4a6cf7;
+  outline: 1px solid #cbd5e1;
   outline-offset: 2px;
 }
 
@@ -3272,7 +3261,7 @@ export default {
   margin-bottom: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   width: 100%;
-  overflow-x: auto;
+  overflow-x: hidden;
   word-wrap: break-word;
   word-break: break-word;
 }
@@ -3507,15 +3496,11 @@ export default {
 
 .workspace-tabs-scroll {
   display: flex;
+  flex-wrap: wrap;
   gap: 5px;
   max-width: 1200px;
   margin: 0 auto;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.workspace-tabs-scroll::-webkit-scrollbar {
-  display: none;
+  padding-bottom: 2px;
 }
 
 .workspace-tab {
@@ -3780,21 +3765,10 @@ export default {
   margin-bottom: 20px;
 }
 
-.vertical-reader-hint {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 12px;
-  padding: 0 4px 8px;
-  color: #94a3b8;
-  font-size: 10px;
-  font-weight: 600;
-}
-
 .vertical-reader {
   height: clamp(340px, 62vh, 760px);
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   padding: 12px 0;
   border: 1px solid #e2e8f0;
   border-radius: 16px;
@@ -3805,7 +3779,7 @@ export default {
 }
 
 .vertical-reader::-webkit-scrollbar {
-  height: 10px;
+  width: 6px;
 }
 
 .vertical-reader::-webkit-scrollbar-thumb {
@@ -3815,18 +3789,18 @@ export default {
 
 .vertical-track {
   display: flex;
-  flex-direction: row-reverse;
-  align-items: flex-start;
-  gap: 16px;
-  width: max-content;
-  min-width: 100%;
-  padding: 0 16px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+  padding: 0 12px;
   box-sizing: border-box;
 }
 
 .vertical-paragraph {
   position: relative;
-  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -3854,16 +3828,19 @@ export default {
 .vertical-pairs {
   display: flex;
   flex-direction: row-reverse;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 10px;
-  max-height: var(--vertical-column-height);
+  max-width: 100%;
 }
 
 .vertical-pair {
   display: flex;
   flex-direction: row-reverse;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 8px;
+  max-width: 100%;
 }
 
 .vertical-column {
@@ -3915,10 +3892,10 @@ export default {
 .vertical-end-actions {
   flex: 0 0 auto;
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 0 8px 0 20px;
+  gap: 10px;
+  padding: 6px 8px 10px;
   color: #94a3b8;
 }
 
@@ -3934,33 +3911,14 @@ export default {
   flex-wrap: wrap;
   align-items: center;
   gap: 2px 8px;
-  min-height: 16px;
-  margin-bottom: 6px;
+  min-height: 14px;
+  margin-bottom: 4px;
 }
 
-.lang-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1px 6px;
-  border-radius: 999px;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  color: #4a6cf7;
-  background: #eef1ff;
-  border: 1px solid #d8defb;
-}
-
-.lang-badge.en {
-  color: #0f766e;
-  background: #ecfdf5;
-  border-color: #a7f3d0;
-}
-
-.paragraph-word-count {
+.paragraph-stat {
   font-size: 10px;
   font-weight: 600;
+  letter-spacing: 0.02em;
   color: #94a3b8;
   white-space: nowrap;
 }

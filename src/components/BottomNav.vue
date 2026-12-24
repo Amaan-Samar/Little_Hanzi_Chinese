@@ -16,9 +16,8 @@
           alt="Profile"
           class="nav-avatar"
         />
-        <component v-else :is="tab.icon" :size="21" />
+        <component v-else :is="tab.icon" :size="21" :stroke-width="1.8" />
       </span>
-      <span class="nav-label">{{ tab.label }}</span>
     </button>
   </nav>
 </template>
@@ -50,45 +49,47 @@ const tabs = [
 .bottom-nav {
   position: fixed;
   left: 50%;
-  bottom: 14px;
+  bottom: max(12px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
   z-index: 1500;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 6px;
-  width: min(92vw, 390px);
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid #e9ecef;
-  border-radius: 18px;
-  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
-  backdrop-filter: blur(14px);
+  justify-content: center;
+  gap: 22px;
+  padding: 0;
+  width: auto;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
 }
 
 .nav-tab {
-  flex: 1;
-  min-width: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 7px 8px 6px;
-  border: 1px solid transparent;
-  border-radius: 13px;
+  justify-content: center;
+  padding: 5px;
+  border: none;
+  border-radius: 0;
   background: transparent;
   color: #94a3b8;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: color 0.18s ease, transform 0.18s ease;
 }
 
 .nav-tab:hover {
-  background: #f8f9fa;
+  background: transparent;
   color: #64748b;
 }
 
+.nav-tab:active {
+  transform: scale(0.92);
+}
+
 .nav-tab.active {
-  background: #eef1ff;
-  border-color: #d8defb;
+  background: transparent;
+  border-color: transparent;
   color: #4a6cf7;
 }
 
@@ -96,8 +97,8 @@ const tabs = [
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 23px;
-  height: 23px;
+  width: 24px;
+  height: 24px;
 }
 
 .nav-avatar {
@@ -106,33 +107,17 @@ const tabs = [
   border-radius: 50%;
   object-fit: cover;
   display: block;
-  border: 1px solid #d8defb;
+  border: 1.5px solid transparent;
 }
 
 .nav-tab.active .nav-avatar {
-  box-shadow: 0 0 0 2px rgba(74, 108, 247, 0.28);
-}
-
-.nav-label {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-}
-
-@media (max-width: 768px) {
-  .nav-label {
-    display: none;
-  }
-
-  .nav-tab {
-    padding: 9px 8px;
-  }
+  border-color: #4a6cf7;
 }
 
 @media (max-width: 480px) {
   .bottom-nav {
-    bottom: 10px;
-    width: 94vw;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    gap: 20px;
   }
 }
 </style>

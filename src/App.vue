@@ -13,10 +13,12 @@ import { RouterView } from 'vue-router'
 <!-- testing -->
 <style>
 .app-container {
-  width: 100vw;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
+  overflow-x: hidden;
 }
 
 .main-content {

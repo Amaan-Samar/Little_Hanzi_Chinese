@@ -264,7 +264,7 @@
             <span>
               {{
                 local.verticalReading
-                  ? 'Each paragraph becomes an outlined column box. Scroll sideways to move through the article.'
+                  ? 'Each paragraph becomes an outlined column box. Columns wrap and the page scrolls normally.'
                   : 'The reader uses the normal horizontal layout.'
               }}
             </span>

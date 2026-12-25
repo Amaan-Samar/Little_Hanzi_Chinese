@@ -1401,8 +1401,8 @@ export default {
       const el = document.querySelector(`[data-paragraph-index="${index}"]`)
       if (!el) return
 
-      // Vertical reading scrolls inside its own panel, so centre the saved
-      // paragraph there before bringing the panel itself into view.
+      // Vertical reading scrolls inside its own strip, so centre the saved
+      // paragraph there before bringing the strip itself into view.
       if (verticalReading.value && verticalReaderRef.value) {
         const reader = verticalReaderRef.value
         const readerRect = reader.getBoundingClientRect()
@@ -1410,10 +1410,10 @@ export default {
         const previous = reader.style.scrollBehavior
         reader.style.scrollBehavior = 'auto'
         const target =
-          reader.scrollTop +
-          (elRect.top - readerRect.top) -
-          (reader.clientHeight - elRect.height) / 2
-        reader.scrollTop = Math.max(0, target)
+          reader.scrollLeft +
+          (elRect.left - readerRect.left) -
+          (reader.clientWidth - elRect.width) / 2
+        reader.scrollLeft = Math.max(0, target)
         reader.style.scrollBehavior = previous
       }
 
@@ -2427,11 +2427,11 @@ export default {
     const scrollVerticalToStart = () => {
       const el = verticalReaderRef.value
       if (!el) return
-      // Jump straight to the first paragraph; the CSS smooth behaviour is for
+      // Jump straight to the rightmost column; the CSS smooth behaviour is for
       // deliberate navigation, not for opening the article.
       const previous = el.style.scrollBehavior
       el.style.scrollBehavior = 'auto'
-      el.scrollTop = 0
+      el.scrollLeft = el.scrollWidth
       el.style.scrollBehavior = previous
     }
 
@@ -3016,9 +3016,10 @@ export default {
   justify-content: space-between;
   gap: 12px;
   padding: 10px 16px;
-  border-bottom: 1px solid #e9ecef;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-soft);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   z-index: 100;
 }
 
@@ -3049,8 +3050,12 @@ export default {
   width: 100%;
   min-height: 40px;
   padding: 12px;
-  border: 2px solid #e9ecef;
-  border-radius: 12px;
+  background: var(--surface-input);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 2px solid var(--border-soft-strong);
+  border-radius: 14px;
+  color: var(--text-main);
   font-size: 14px;
   transition: all 0.2s;
   resize: vertical;
@@ -3063,8 +3068,9 @@ export default {
 
 .text-input:focus {
   outline: none;
-  border-color: #4a6cf7;
-  box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.1);
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.12);
 }
 
 .action-btn {
@@ -3183,7 +3189,12 @@ export default {
 }
 
 .english-translation-box {
-  background-color: rgba(255, 255, 255, 0.3);
+  background: var(--surface-soft);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 12px 16px;
   margin-bottom: 8px;
   word-wrap: break-word;
   word-break: break-word;
@@ -3210,8 +3221,13 @@ export default {
 .empty-state {
   text-align: center;
   padding: 60px 20px;
-  color: #868e96;
+  color: #64748b;
   font-style: italic;
+  background: var(--surface-soft);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-soft);
+  border-radius: 18px;
 }
 
 .relative {
@@ -3222,7 +3238,7 @@ export default {
   width: 100%;
   min-height: 100vh;
   padding-bottom: 92px;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background: var(--gradient-main);
 }
 
 .home-view,
@@ -3255,15 +3271,19 @@ export default {
 }
 
 .line-container {
-  background: white;
-  border-radius: 12px;
+  background: var(--surface-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
   padding: 16px;
   margin-bottom: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-soft);
   width: 100%;
-  overflow-x: hidden;
+  overflow-x: auto;
   word-wrap: break-word;
   word-break: break-word;
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .text-line {
@@ -3306,10 +3326,13 @@ export default {
 
 .interleaved-block {
   margin-bottom: 24px;
-  background: white;
-  border-radius: 12px;
+  background: var(--surface-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
   padding: 16px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-soft);
 }
 
 .interleaved-line {
@@ -3445,22 +3468,24 @@ export default {
   width: 42px;
   height: 42px;
   padding: 0;
-  border: 1px solid #dee2e6;
+  border: 1px solid var(--border-soft-strong);
   border-radius: 50%;
-  background: #e9ecef;
-  color: #343a40;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #334155;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+  box-shadow: 0 4px 14px rgba(74, 108, 247, 0.1);
   transition: background 0.18s, transform 0.18s, box-shadow 0.18s;
 }
 
 .new-tab-btn:hover {
-  background: #dee2e6;
+  background: rgba(255, 255, 255, 0.96);
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.2);
+  box-shadow: 0 6px 18px rgba(74, 108, 247, 0.14);
 }
 
 .new-tab-btn:active {
@@ -3474,33 +3499,40 @@ export default {
   align-items: center;
   gap: 4px 14px;
   padding: 7px 16px;
-  border-bottom: 1px solid #eef1f5;
-  background: rgba(255, 255, 255, 0.82);
-  color: #94a3b8;
+  border-bottom: 1px solid var(--border-soft);
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--text-muted);
   font-size: 11px;
   font-weight: 600;
 }
 
 .article-stat strong {
-  color: #475569;
+  color: var(--text-secondary);
   font-weight: 700;
 }
 
 /* Open article tabs */
 .workspace-tabs {
-  background: rgba(255, 255, 255, 0.92);
-  border-bottom: 1px solid #e9ecef;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-soft);
   padding: 6px 16px 0;
-  backdrop-filter: blur(10px);
 }
 
 .workspace-tabs-scroll {
   display: flex;
-  flex-wrap: wrap;
   gap: 5px;
   max-width: 1200px;
   margin: 0 auto;
-  padding-bottom: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.workspace-tabs-scroll::-webkit-scrollbar {
+  display: none;
 }
 
 .workspace-tab {
@@ -3509,28 +3541,28 @@ export default {
   gap: 6px;
   max-width: 240px;
   padding: 8px 8px 8px 12px;
-  border: 1px solid #e9ecef;
+  border: 1px solid var(--border-soft);
   border-bottom: none;
-  border-radius: 9px 9px 0 0;
-  background: #f8f9fa;
+  border-radius: 10px 10px 0 0;
+  background: rgba(255, 255, 255, 0.45);
   color: #64748b;
   font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.16s, color 0.16s;
+  transition: background 0.16s, color 0.16s, border-color 0.16s;
 }
 
 .workspace-tab:hover {
-  background: #eef1ff;
+  background: rgba(255, 255, 255, 0.75);
   color: #334155;
 }
 
 .workspace-tab.active {
-  background: white;
-  border-color: #d8defb;
-  color: #4a6cf7;
-  box-shadow: 0 -2px 0 #4a6cf7 inset;
+  background: rgba(255, 255, 255, 0.9);
+  border-color: var(--border-soft-strong);
+  color: var(--accent);
+  box-shadow: 0 -2px 0 var(--accent) inset;
 }
 
 .workspace-tab-title {
@@ -3601,13 +3633,15 @@ export default {
   left: 50%;
   transform: translateX(-50%);
   padding: 12px 22px;
-  border-radius: 12px;
+  border-radius: 14px;
   font-size: 14px;
   font-weight: 500;
   z-index: 3000;
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
-  background: white;
-  border: 1px solid #e9ecef;
+  box-shadow: 0 12px 32px rgba(74, 108, 247, 0.14);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-soft);
   animation: toastSlideDown 0.3s ease;
   max-width: min(92vw, 560px);
   text-align: center;
@@ -3648,10 +3682,12 @@ export default {
   max-width: 1160px;
   margin: 16px auto 0;
   padding: 14px 18px;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid #d8defb;
-  border-radius: 14px;
-  box-shadow: 0 8px 22px rgba(74, 108, 247, 0.08);
+  background: var(--surface-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-soft-strong);
+  border-radius: 16px;
+  box-shadow: var(--shadow-soft);
 }
 
 .resume-icon {
@@ -3746,7 +3782,9 @@ export default {
 }
 
 .line-container.is-focused {
-  box-shadow: 0 0 0 2px rgba(74, 108, 247, 0.22), 0 6px 18px rgba(74, 108, 247, 0.1);
+  background: rgba(255, 255, 255, 0.88);
+  border-color: var(--border-soft-strong);
+  box-shadow: 0 0 0 2px rgba(74, 108, 247, 0.16), 0 8px 24px rgba(74, 108, 247, 0.1);
 }
 
 .interleaved-block {
@@ -3767,19 +3805,22 @@ export default {
 
 .vertical-reader {
   height: clamp(340px, 62vh, 760px);
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow-x: auto;
+  overflow-y: hidden;
   padding: 12px 0;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 10px 30px rgba(74, 108, 247, 0.07);
   scroll-behavior: smooth;
   scrollbar-width: thin;
   scrollbar-color: #cbd5e1 transparent;
 }
 
 .vertical-reader::-webkit-scrollbar {
-  width: 6px;
+  height: 10px;
 }
 
 .vertical-reader::-webkit-scrollbar-thumb {
@@ -3789,25 +3830,28 @@ export default {
 
 .vertical-track {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 12px;
-  width: 100%;
-  padding: 0 12px;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  gap: 16px;
+  width: max-content;
+  min-width: 100%;
+  padding: 0 16px;
   box-sizing: border-box;
 }
 
 .vertical-paragraph {
   position: relative;
-  width: 100%;
-  min-width: 0;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding: 10px 12px 12px;
-  border: 1px solid #dfe5ee;
+  border: 1px solid rgba(74, 108, 247, 0.1);
   border-radius: 14px;
-  background: #fbfcfe;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 16px rgba(74, 108, 247, 0.04);
   transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
@@ -3828,19 +3872,16 @@ export default {
 .vertical-pairs {
   display: flex;
   flex-direction: row-reverse;
-  flex-wrap: wrap;
   align-items: flex-start;
   gap: 10px;
-  max-width: 100%;
+  max-height: var(--vertical-column-height);
 }
 
 .vertical-pair {
   display: flex;
   flex-direction: row-reverse;
-  flex-wrap: wrap;
   align-items: flex-start;
   gap: 8px;
-  max-width: 100%;
 }
 
 .vertical-column {
@@ -3892,10 +3933,10 @@ export default {
 .vertical-end-actions {
   flex: 0 0 auto;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: center;
-  gap: 10px;
-  padding: 6px 8px 10px;
+  gap: 8px;
+  padding: 0 8px 0 20px;
   color: #94a3b8;
 }
 
@@ -3916,9 +3957,12 @@ export default {
 }
 
 .paragraph-stat {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
+  font-variant-caps: all-small-caps;
+  font-feature-settings: 'smcp' 1, 'c2sc' 1;
+  text-transform: lowercase;
   color: #94a3b8;
   white-space: nowrap;
 }

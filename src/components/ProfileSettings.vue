@@ -672,10 +672,12 @@ const handlePhotoFile = (event) => {
   gap: 12px;
   width: 100%;
   padding: 13px 14px;
-  border: 1px solid #e9ecef;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 5px 16px rgba(15, 23, 42, 0.045);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  background: var(--surface-card);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-soft);
   color: #1f2937;
   font: inherit;
   text-align: left;
@@ -684,8 +686,9 @@ const handlePhotoFile = (event) => {
 }
 
 .settings-menu-item:hover {
-  border-color: #cbd7f5;
-  box-shadow: 0 8px 20px rgba(74, 108, 247, 0.1);
+  background: var(--surface-card-strong);
+  border-color: var(--border-soft-strong);
+  box-shadow: var(--shadow-soft-hover);
   transform: translateY(-1px);
 }
 
@@ -759,10 +762,12 @@ const handlePhotoFile = (event) => {
 
 .panel-card {
   padding: 18px;
-  border-radius: 16px;
-  background: white;
-  border: 1px solid #e9ecef;
-  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
+  border-radius: 18px;
+  background: var(--surface-card);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-soft);
 }
 
 .card-heading {
@@ -897,9 +902,9 @@ const handlePhotoFile = (event) => {
 .text-input {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid #e9ecef;
-  border-radius: 9px;
-  background: #f8f9fa;
+  border: 1px solid rgba(74, 108, 247, 0.14);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.65);
   color: #374151;
   font-size: 14px;
   font-family: inherit;
@@ -908,8 +913,9 @@ const handlePhotoFile = (event) => {
 }
 
 .text-input:focus {
-  border-color: #4a6cf7;
-  background: white;
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.1);
 }
 
 .textarea {
@@ -1013,9 +1019,9 @@ const handlePhotoFile = (event) => {
   align-items: flex-start;
   gap: 12px;
   padding: 13px;
-  border-radius: 12px;
-  background: #f8f9fa;
-  border: 1px solid #e9ecef;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(74, 108, 247, 0.1);
 }
 
 .db-icon {
@@ -1096,9 +1102,9 @@ const handlePhotoFile = (event) => {
 
 .data-stat {
   padding: 12px;
-  border-radius: 11px;
-  background: #f8f9fa;
-  border: 1px solid #e9ecef;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(74, 108, 247, 0.1);
 }
 
 .data-stat strong {

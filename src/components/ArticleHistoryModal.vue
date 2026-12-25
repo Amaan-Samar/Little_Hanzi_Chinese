@@ -598,11 +598,16 @@ onBeforeUnmount(() => {
 /* Tabs */
 .history-tabs {
   display: flex;
-  flex-wrap: wrap;
   gap: 6px;
   padding: 16px 18px 10px;
   border-bottom: 1px solid #e9ecef;
+  overflow-x: auto;
+  scrollbar-width: none;
   flex-shrink: 0;
+}
+
+.history-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .history-tab {

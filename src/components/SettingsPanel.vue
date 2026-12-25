@@ -264,7 +264,7 @@
             <span>
               {{
                 local.verticalReading
-                  ? 'Each paragraph becomes an outlined column box. Columns wrap and the page scrolls normally.'
+                  ? 'Each paragraph becomes an outlined column box. Scroll sideways to move through the article.'
                   : 'The reader uses the normal horizontal layout.'
               }}
             </span>
@@ -577,10 +577,12 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
 
 .panel-card {
   padding: 18px;
-  border-radius: 16px;
-  background: white;
-  border: 1px solid #e9ecef;
-  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
+  border-radius: 18px;
+  background: var(--surface-card);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-soft);
 }
 
 .card-head {
@@ -628,9 +630,9 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
 
 .preview-surface {
   padding: 16px;
-  border-radius: 12px;
-  background: #f8f9fa;
-  border: 1px solid #e9ecef;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--border-soft);
 }
 
 .preview-chinese {
@@ -750,9 +752,9 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
 .font-select {
   width: 100%;
   padding: 12px 14px;
-  background: white;
-  border: 1px solid #e9ecef;
-  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(74, 108, 247, 0.14);
+  border-radius: 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -763,8 +765,8 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
 }
 
 .font-select:hover {
-  background: #f8f9fa;
-  border-color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.9);
+  border-color: var(--border-soft-strong);
 }
 
 .chevron {
@@ -782,10 +784,12 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
   left: 0;
   right: 0;
   z-index: 20;
-  background: white;
-  border: 1px solid #e9ecef;
-  border-radius: 10px;
-  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.14);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-soft-strong);
+  border-radius: 12px;
+  box-shadow: 0 14px 32px rgba(74, 108, 247, 0.14);
   max-height: 230px;
   overflow-y: auto;
   padding: 5px;

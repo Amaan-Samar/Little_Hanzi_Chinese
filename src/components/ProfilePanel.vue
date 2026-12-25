@@ -323,10 +323,12 @@ const hasProfileDetails = computed(
 
 .profile-card,
 .about-card {
-  border-radius: 18px;
-  border: 1px solid #e9ecef;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+  border-radius: 20px;
+  border: 1px solid var(--border-soft);
+  background: var(--surface-card);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-soft);
 }
 
 .profile-card {
@@ -421,7 +423,7 @@ button.avatar-button:hover {
   gap: 6px 10px;
   margin: 14px 0 0;
   padding-top: 12px;
-  border-top: 1px solid #eef2f7;
+  border-top: 1px solid rgba(74, 108, 247, 0.1);
 }
 
 .detail-row {
@@ -431,9 +433,9 @@ button.avatar-button:hover {
   min-width: 0;
   width: 100%;
   padding: 8px 10px;
-  border-radius: 10px;
-  background: #f8fafc;
-  border: 1px solid #eef2f7;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(74, 108, 247, 0.1);
   color: #64748b;
   font: inherit;
   text-align: left;
@@ -446,7 +448,8 @@ button.avatar-button:hover {
 }
 
 .detail-row:hover {
-  background: #f1f5f9;
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(74, 108, 247, 0.2);
 }
 
 .detail-row svg {

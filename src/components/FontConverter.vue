@@ -355,6 +355,17 @@
                     </template>
                   </div>
                 </div>
+                <button
+                  v-if="chineseTtsSupported && showChinese && hasChineseText(paragraph.chineseText)"
+                  type="button"
+                  class="paragraph-tts-btn"
+                  :class="{ 'is-speaking': speakingParagraphIndex === blockIndex }"
+                  :aria-label="speakingParagraphIndex === blockIndex ? 'Stop reading this paragraph' : 'Read this paragraph aloud'"
+                  :title="speakingParagraphIndex === blockIndex ? 'Stop reading' : 'Read aloud'"
+                  @click.stop="toggleParagraphSpeech(paragraph.chineseText, blockIndex)"
+                >
+                  <Volume2 :size="14" />
+                </button>
               </div>
             </div>
           </div>
@@ -434,6 +445,17 @@
                       </span>
                     </div>
                   </div>
+                  <button
+                    v-if="chineseTtsSupported && hasChineseText(block.raw)"
+                    type="button"
+                    class="paragraph-tts-btn"
+                    :class="{ 'is-speaking': speakingParagraphIndex === sentenceId }"
+                    :aria-label="speakingParagraphIndex === sentenceId ? 'Stop reading this paragraph' : 'Read this paragraph aloud'"
+                    :title="speakingParagraphIndex === sentenceId ? 'Stop reading' : 'Read aloud'"
+                    @click.stop="toggleParagraphSpeech(block.raw, sentenceId)"
+                  >
+                    <Volume2 :size="14" />
+                  </button>
                 </div>
               </template>
 
@@ -489,6 +511,17 @@
                       </span>
                     </div>
                   </div>
+                  <button
+                    v-if="chineseTtsSupported && hasChineseText(block.raw)"
+                    type="button"
+                    class="paragraph-tts-btn"
+                    :class="{ 'is-speaking': speakingParagraphIndex === sentenceId }"
+                    :aria-label="speakingParagraphIndex === sentenceId ? 'Stop reading this paragraph' : 'Read this paragraph aloud'"
+                    :title="speakingParagraphIndex === sentenceId ? 'Stop reading' : 'Read aloud'"
+                    @click.stop="toggleParagraphSpeech(block.raw, sentenceId)"
+                  >
+                    <Volume2 :size="14" />
+                  </button>
                 </div>
 
                 <div v-if="showEnglish && englishSegments[sentenceId]" class="english-translation-box">
@@ -575,6 +608,17 @@
                   </span>
                   <span v-else>{{ line.content }}</span>
                 </div>
+                <button
+                  v-if="chineseTtsSupported && showChinese && hasChineseText(comparisonData[blockIndex]?.raw)"
+                  type="button"
+                  class="paragraph-tts-btn"
+                  :class="{ 'is-speaking': speakingParagraphIndex === blockIndex }"
+                  :aria-label="speakingParagraphIndex === blockIndex ? 'Stop reading this paragraph' : 'Read this paragraph aloud'"
+                  :title="speakingParagraphIndex === blockIndex ? 'Stop reading' : 'Read aloud'"
+                  @click.stop="toggleParagraphSpeech(comparisonData[blockIndex]?.raw, blockIndex)"
+                >
+                  <Volume2 :size="14" />
+                </button>
               </div>
             </div>
           </template>
@@ -716,6 +760,7 @@ import {
   Share2,
   ScanLine,
   Trash2,
+  Volume2,
 } from 'lucide-vue-next';
 import EditModal from './EditModal.vue';
 import ConfirmModal from './ConfirmModal.vue';
@@ -731,6 +776,7 @@ import LoadingSpinner from './LoadingSpinner.vue'; // Import the loading compone
 import { useSettings } from '../composables/useSettings';
 import { useBackup } from '../composables/useBackup';
 import { useProfile } from '../composables/useProfile';
+import { useChineseTts } from '../composables/useChineseTts';
 import { splitParagraphs, normalizeParagraphBreaks, getParagraphRanges, stripEnglishArticles, collapseRepeatedLetters, countChineseCharacters, countEnglishWords, isListMarkerLine } from '../utils/textProcessing';
 import { copyText, isFirefox } from '../utils/clipboard';
 import {
@@ -774,6 +820,7 @@ export default {
     Share2,
     ScanLine,
     Trash2,
+    Volume2,
   },
   name: 'FontConverter',
   setup() {
@@ -795,6 +842,13 @@ export default {
       resetSettings,
       saveCurrentSettings
     } = useSettings()
+
+    const {
+      supported: chineseTtsSupported,
+      speakingIndex: speakingParagraphIndex,
+      toggle: toggleParagraphSpeech,
+      stop: stopParagraphSpeech,
+    } = useChineseTts()
 
     const {
       articles,
@@ -929,6 +983,11 @@ export default {
 
     // Add these refs:
     const activeView = ref('home')
+    watch(activeView, (view) => {
+      if (view !== 'home') stopParagraphSpeech()
+    })
+    const hasChineseText = (text) =>
+      /[\u3400-\u9fff\uf900-\ufaff]/.test(String(text || ''))
     const isHistoryModalOpen = ref(false)
     const isShareModalOpen = ref(false)
     const isBackupModalOpen = ref(false)
@@ -2203,6 +2262,7 @@ export default {
     }
 
     const confirmClearAll = () => {
+      stopParagraphSpeech()
       clearText('both')
       showConfirmModal.value = false
     }
@@ -2327,10 +2387,13 @@ export default {
         ),
       )
       const englishRow = Math.max(16, Math.ceil(Number(englishFontSize.value) * 1.5))
+      // Leave room for the paragraph read-aloud button when Chinese audio is
+      // available in vertical mode.
+      const ttsReserve = chineseTtsSupported.value && showChinese.value ? 32 : 0
       return {
         chineseRow,
         englishRow,
-        columnHeight: Math.max(160, verticalHeight.value - 64),
+        columnHeight: Math.max(160, verticalHeight.value - 64 - ttsReserve),
       }
     })
 
@@ -2980,6 +3043,13 @@ export default {
       ChevronsUp,
       ChevronsDown,
       Copy,
+      Share2,
+      Trash2,
+      Volume2,
+      chineseTtsSupported,
+      speakingParagraphIndex,
+      hasChineseText,
+      toggleParagraphSpeech,
       isEditModalOpen,
       editModalTitle,
       editModalContent,
@@ -3933,6 +4003,40 @@ export default {
   text-transform: lowercase;
   color: #94a3b8;
   white-space: nowrap;
+}
+
+/* Small, subtle read-aloud control at the bottom-left of a Chinese paragraph. */
+.paragraph-tts-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin-top: 4px;
+  padding: 0;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #b6c0cd;
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.paragraph-tts-btn:hover {
+  color: #64748b;
+  background: rgba(74, 108, 247, 0.08);
+}
+
+.paragraph-tts-btn.is-speaking {
+  color: #4a6cf7;
+  background: rgba(74, 108, 247, 0.1);
+}
+
+.paragraph-tts-btn:focus-visible {
+  outline: 2px solid rgba(74, 108, 247, 0.35);
+  outline-offset: 2px;
 }
 
 .english-topline {

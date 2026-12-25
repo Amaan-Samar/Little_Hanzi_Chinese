@@ -9,6 +9,15 @@
       <div class="header-buttons">
         <button
           v-if="inputText.trim()"
+          class="clear-icon-btn"
+          @click="requestClearAll"
+          title="Clear all text"
+          aria-label="Clear all text"
+        >
+          <Trash2 :size="20" />
+        </button>
+        <button
+          v-if="inputText.trim()"
           class="share-icon-btn"
           @click="shareCurrentArticle"
           title="Share this article"
@@ -347,13 +356,6 @@
                   </div>
                 </div>
               </div>
-
-              <div class="vertical-end-actions">
-                <span class="vertical-end-label">End of article</span>
-                <button @click="requestClearAll" class="clear-all-btn">
-                  Clear All Text
-                </button>
-              </div>
             </div>
           </div>
         </div>
@@ -577,12 +579,6 @@
             </div>
           </template>
 
-          <div v-if="inputText.trim()" class="quick-actions">
-            <button @click="requestClearAll" class="clear-all-btn">
-              Clear All Text
-            </button>
-          </div>
-
           <div 
             class="scroll-spacer"
             :style="{
@@ -719,6 +715,7 @@ import {
   Copy,
   Share2,
   ScanLine,
+  Trash2,
 } from 'lucide-vue-next';
 import EditModal from './EditModal.vue';
 import ConfirmModal from './ConfirmModal.vue';
@@ -776,6 +773,7 @@ export default {
     Copy,
     Share2,
     ScanLine,
+    Trash2,
   },
   name: 'FontConverter',
   setup() {
@@ -3116,13 +3114,6 @@ export default {
   transform: scale(1.05);
 }
 
-.quick-actions {
-  max-width: 1200px;
-  margin: 20px auto;
-  padding: 0 1rem;
-  text-align: center;
-}
-
 /* Phone-only control that hides the editor so the article can be centred. */
 .mobile-editor-toggle {
   display: none;
@@ -3149,23 +3140,6 @@ export default {
 .mobile-editor-toggle:focus-visible {
   outline: 1px solid #cbd5e1;
   outline-offset: 2px;
-}
-
-.clear-all-btn {
-  padding: 8px 20px;
-  font-size: 13px;
-  font-weight: 600;
-  background: #fee2e2;
-  border: 1px solid #fecaca;
-  border-radius: 8px;
-  color: #dc2626;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.clear-all-btn:hover {
-  background: #fecaca;
-  transform: translateY(-1px);
 }
 
 /* Updated text wrapping styles */
@@ -3588,6 +3562,7 @@ export default {
 }
 
 
+.clear-icon-btn,
 .share-icon-btn,
 .scan-icon-btn {
   background: transparent;
@@ -3602,9 +3577,19 @@ export default {
   color: #495057;
 }
 
+.clear-icon-btn {
+  color: #a3acb9;
+}
+
+.clear-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.65);
+  color: #7b8797;
+  transform: scale(1.05);
+}
+
 .share-icon-btn:hover,
 .scan-icon-btn:hover {
-  background: #f8f9fa;
+  background: rgba(255, 255, 255, 0.65);
   transform: scale(1.05);
 }
 
@@ -3928,23 +3913,6 @@ export default {
   line-height: var(--vertical-english-row);
   color: #4b5563;
   white-space: nowrap;
-}
-
-.vertical-end-actions {
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 8px;
-  padding: 0 8px 0 20px;
-  color: #94a3b8;
-}
-
-.vertical-end-label {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .paragraph-topline {
